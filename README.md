@@ -1,5 +1,7 @@
 # Hybrid Vault for DeepSeek Harness
 
+![Hybrid Vault for DeepSeek Harness](https://raw.githubusercontent.com/cheklov-spec/hybrid-vault/main/assets/hybrid-vault.png)
+
 **Your secrets belong to you, not your AI.**
 
 Copyright 2026 cheklov-spec · [Apache License 2.0](LICENSE)
@@ -14,7 +16,7 @@ Hybrid Vault adds a **Vault** tab and credential request cards to DeepSeek Harne
 
 - **From source now:** follow [the development instructions](CONTRIBUTING.md), then enter the absolute package directory in **Plugins → Add plugin**. Keep the directory in place: DSH links it. Git sources do not include native binaries.
 - **From GitHub Releases:** download `hybrid-vault-0.6.0-beta.1.tgz` and `SHA256SUMS.txt` into the same folder. Verify with `shasum -a 256 -c SHA256SUMS.txt` on macOS, then enter the absolute path to the `.tgz` in **Plugins → Add plugin**. Choose the `.tgz`, not the source ZIP.
-- **npm publication pending.** Only after publication, check the publisher (`dcheklov`) and install `hybrid-vault@0.6.0-beta.1` in **Plugins → Add plugin**. Do not install an unverified namesake.
+- **npm:** check that `hybrid-vault@0.6.0-beta.1` is available from `dcheklov`, then enter `hybrid-vault@beta` in **Plugins → Add plugin**. If the package is unavailable, use the GitHub release above.
 - **Update:** export a backup first. For registry installs use **Plugins → Refresh → Hybrid Vault → Versions** when a newer compatible release is available. For a linked checkout, review changes, update the source and reload the plugin. Never run two hosts against one storage directory. Do not downgrade against live data.
 
 Use a trusted DSH host and check the package's `engines.dsh` requirement. The vault lives on the **host**, not necessarily on the device displaying the UI.
