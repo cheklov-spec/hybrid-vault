@@ -26,7 +26,15 @@ You decide which server can use each key. The key stays encrypted on your DeepSe
 - **Pick up in a new chat.** Ask *“What’s the status of my support ticket?”* No need to paste the configuration again.
 - **Stay in control.** Update a key in Vault or choose **Disconnect** to revoke access. Disconnecting doesn’t delete the key or revoke it at the provider.
 
-Hybrid Vault is a beta plugin, not a certified enterprise security product. It doesn’t isolate secrets from every process on the host. [Review the security model before deploying it to your team.](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md)
+## Security by design
+
+- **Local storage.** Your vault stays on the computer running DeepSeek Harness. No separate cloud account is required.
+- **A separate key for each record.** AES-256-GCM encrypts each entry and detects tampering when Vault reads it.
+- **Masking before you send.** Shield replaces recognized secrets in pasted text with references, so the original values stay out of that message and its history.
+- **Hardware-backed unlock.** Experimental Touch ID uses Apple Secure Enclave on Apple Silicon Macs with macOS 13+ and native DSH Desktop. Your master password still works.
+- **Open source.** [Inspect the code](https://github.com/cheklov-spec/hybrid-vault/tree/main/lib) to see how Vault handles your credentials.
+
+Hybrid Vault is in beta and hasn’t been independently audited. It doesn’t isolate secrets from every process on the host. [Review the security model before deploying it to your team.](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md)
 
 ## Get started
 
@@ -35,8 +43,6 @@ Hybrid Vault is a beta plugin, not a certified enterprise security product. It d
 3. When the agent asks for a key, choose a saved entry or add one in the Vault card. The agent gets a reference instead of the key.
 
 **Updating?** First choose **Vault → Vault settings → Download backup**. Keep the password you used when you made the backup.
-
-Touch ID is optional and experimental on Apple Silicon Macs with macOS 13+ and native DSH Desktop. When available, it lets you unlock without leaving chat.
 
 **Your secrets belong to you, not your AI.**
 
