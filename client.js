@@ -3114,7 +3114,7 @@ window.__ModuleLoader__.load({
       return h('section',{ref:root,className:'hv_shield_dock','data-hv-shield':'', 'aria-label':'Vault Shield'},
         h('div',{className:'hv_line'},h('span',{role:'status',className:error?'hv_err':'hv_meta'},'Vault Shield · ',error?l.unverified:l[message]||(policy?.autoSave?l.auto:l.active)),
           !error && h('span',{className:'hv_meta'},l.hint),
-          (rows.length>0 || message) && !count && !busy.current && h('button',{type:'button',className:'hv_btn small',onClick:()=>{setRows([]);setMessage('')}},l.dismiss)),
+          !rows.length && message && !count && !busy.current && h('button',{type:'button',className:'hv_btn small',onClick:()=>setMessage('')},l.dismiss)),
         count>0 && h('div',{className:'hv_bar'},`${l.confirm} ${count}`,
           h('button',{type:'button',className:'hv_btn primary',onClick:()=>{const job=pending.current;if(job){job.confirmed=true;void save(job)}}},l.save),
           h('button',{type:'button',className:'hv_btn',onClick:cancel},t('cancel'))),

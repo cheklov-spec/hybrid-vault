@@ -65,6 +65,16 @@ test('known encodings and split key echoes never become tool output',async()=>{
     reply(id,{content:[token.slice(0,6),token.slice(6)].map(text=>({type:'text',text}))}))
   await assert.rejects(exchange({...first,call,fetchImpl}),/MCP_CALL_OUTCOME_UNKNOWN/)
 })
+test('large catalogs support compact pages and exact schema lookup beyond 256 entries',async()=>{
+  const tools=Array.from({length:600},(_,n)=>tool('demo_'+n))
+  const {fetchImpl,seen}=transport(first,({id})=>reply(id,{tools}))
+  const read=async filter=>JSON.parse(await exchange({...first,fetchImpl,filter}))
+  const page=await read({offset:260});assert.equal(page.count,600);assert.equal(page.nextOffset,280)
+  assert.deepEqual(page.tools[0],{name:'demo_260'})
+  const filtered=await read({query:'demo_599'})
+  assert.deepEqual(filtered.tools,[tools[599]]);assert.equal(filtered.nextOffset,null)
+  assert.ok(seen.every(r=>r.body.method!=='tools/call'))
+})
 test('rejects invalid endpoints and malformed auth or calls without dispatch',async()=>{
   let count=0
   for(const bad of [{endpoint:'http://one.invalid/mcp'},{endpoint:first.endpoint+'?token=test'},{endpoint:'https://user:pass@one.invalid/'},
