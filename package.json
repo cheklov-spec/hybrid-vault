@@ -10,7 +10,7 @@
     "check:release": "node scripts/check-release.mjs",
     "prepublishOnly": "npm test && npm run check:release"
   },
-  "description": "Paste credentials. Connect MCP servers. Keep secrets out of AI conversations. Hybrid Vault for DeepSeek Harness.",
+  "description": "Built for enterprise teams and individual users of DeepSeek Harness. Vault Shield replaces recognized keys in pasted MCP configurations before you send them to AI.",
   "keywords": ["deepseek-harness", "dsh", "vault", "credentials", "mcp", "touch-id"],
   "license": "Apache-2.0",
   "publishConfig": { "access": "public", "tag": "beta", "registry": "https://registry.npmjs.org/" },
