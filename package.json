@@ -1,0 +1,60 @@
+{
+  "name": "hybrid-vault",
+  "author": "cheklov-spec (https://github.com/cheklov-spec)",
+  "repository": { "type": "git", "url": "git+https://github.com/cheklov-spec/hybrid-vault.git" },
+  "homepage": "https://github.com/cheklov-spec/hybrid-vault#readme",
+  "bugs": { "url": "https://github.com/cheklov-spec/hybrid-vault/issues" },
+  "version": "0.6.0-beta.1",
+  "scripts": {
+    "test": "node --check client.js && node --test test/*.test.mjs && node test/smoke.mjs",
+    "check:release": "node scripts/check-release.mjs",
+    "prepublishOnly": "npm test && npm run check:release"
+  },
+  "description": "A local-first encrypted credential manager for DeepSeek Harness. Save credentials directly from chat, unlock with Touch ID on supported Macs, and authorize limited operations without placing raw secrets in the conversation.",
+  "keywords": ["deepseek-harness", "dsh", "vault", "credentials", "touch-id"],
+  "license": "Apache-2.0",
+  "publishConfig": { "access": "public", "tag": "beta", "registry": "https://registry.npmjs.org/" },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/*.js", "lib/*.mjs", "lib/native/*.js",
+    "lib/native/HybridVaultTouch", "lib/native/HybridVaultWatch",
+    "lib/native/touch-pin.json", "lib/native/watch-pin.json",
+    "lib/native/touch.swift", "lib/native/watch.swift", "lib/native/build-touch.sh", "lib/native/build-watch.sh",
+    "README.ru.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "engines": {
+    "node": ">=22.14.0",
+    "dsh": "^0.3.0-rc.1"
+  },
+  "dependencies": {
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/dsh-error": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

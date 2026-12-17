@@ -1,0 +1,7 @@
+- insert:
+    - id: hybrid-vault
+      name: hybrid-vault
+      config:
+        lockAfterMinutes: 15
+        storeDir: ''
+        allowedMcpUrls: []

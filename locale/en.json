@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Hybrid Vault",
+    "description": "Save credentials from a conversation card. Only a reference goes back to the agent. Manage entries on the Vault tab.",
+    "detail": "docs/DETAIL.md"
+  }
+}

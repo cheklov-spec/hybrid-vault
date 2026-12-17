@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Hybrid Vault">
+  <defs>
+    <linearGradient id="hv-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f7cff"/>
+      <stop offset="1" stop-color="#2f4bd0"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="30" height="30" rx="8" fill="url(#hv-g)"/>
+  <path d="M18 9.5a5 5 0 0 0-5 5v2.2h-1.1a1.6 1.6 0 0 0-1.6 1.6v7.2a1.6 1.6 0 0 0 1.6 1.6h12.2a1.6 1.6 0 0 0 1.6-1.6v-7.2a1.6 1.6 0 0 0-1.6-1.6H23v-2.2a5 5 0 0 0-5-5Zm0 2.6a2.4 2.4 0 0 1 2.4 2.4v2.2h-4.8v-2.2a2.4 2.4 0 0 1 2.4-2.4Zm0 8.3a1.8 1.8 0 0 1 .8 3.4v1.7h-1.6v-1.7a1.8 1.8 0 0 1 .8-3.4Z" fill="#fff"/>
+</svg>

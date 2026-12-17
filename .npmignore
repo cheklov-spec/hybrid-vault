@@ -1,0 +1,6 @@
+# npm uses the explicit files allowlist, not the source-only Git exclusions.
+node_modules/
+.git/
+.github/
+*.hvbackup
+*.app/
