@@ -35,4 +35,4 @@ Only in a compatible DSH Desktop session, from the project directory, an explici
 4. Check first launch, password fallback, card continuation and backup import in an isolated profile. State which OS, architecture and DSH build were tested, and what remains unverified.
 5. For packaging changes, inspect `npm pack --dry-run --ignore-scripts` and test a real tarball in a clean environment. Check expected files, translations, native permissions and hash pins. A source-only dry run is not proof that the release includes the correct helpers.
 
-The proposed npm release is `hybrid-vault@0.6.0-beta.1` under `beta`, not `latest`. Publishing is a separate maintainer action. Do not publish from a contribution checkout.
+Run `node scripts/build-shield.mjs` after editing the Shield, access or connection UI fragments. The proposed npm release is `hybrid-vault@0.9.0-beta.1` under `beta`, not `latest`. Publishing is a separate maintainer action. Do not publish from a contribution checkout.
