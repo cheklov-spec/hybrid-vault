@@ -8,12 +8,12 @@ Copyright 2026 cheklov-spec · [Apache License 2.0](LICENSE)
 
 Hybrid Vault adds a **Vault** tab and credential request cards to DeepSeek Harness (DSH). Enter a new key in a card or select a compatible record. The agent gets a reference, not the value entered in the form. Saving, continuing the conversation and authorizing a network operation are three separate actions.
 
-**Pre-release:** `hybrid-vault@0.6.0-beta.1` is prepared for the npm `beta` tag. It has not been published yet. This is a third-party plugin, not an official DSH bundle. Start with disposable credentials. No independent security audit has been performed.
+**Public beta:** [hybrid-vault@0.6.0-beta.1](https://www.npmjs.com/package/hybrid-vault/v/0.6.0-beta.1). This is a third-party plugin, not an official DSH bundle. Start with disposable credentials. No independent security audit has been performed.
 
 ## Install and update
 
 - **From source now:** follow [the development instructions](CONTRIBUTING.md), then enter the absolute package directory in **Plugins → Add plugin**. Keep the directory in place: DSH links it. Git sources do not include native binaries.
-- **After npm publication:** verify the publisher and exact version first. In **Plugins → Add plugin**, enter `hybrid-vault@0.6.0-beta.1` and confirm. `hybrid-vault@beta` follows the beta tag at install time and may point to a different build. Do not install an unverified namesake.
+- **From npm:** in **Plugins → Add plugin**, enter `hybrid-vault@0.6.0-beta.1`, verify the publisher (`dcheklov`) and confirm. `hybrid-vault@beta` follows the beta tag at install time and may point to a different build.
 - **Update:** export a backup first. For registry installs use **Plugins → Refresh → Hybrid Vault → Versions** when a newer compatible release is available. For a linked checkout, review changes, update the source and reload the plugin. Never run two hosts against one storage directory. Do not downgrade against live data.
 
 Use a trusted DSH host and check the package's `engines.dsh` requirement. The vault lives on the **host**, not necessarily on the device displaying the UI.
