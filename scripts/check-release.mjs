@@ -12,7 +12,14 @@ const [pack]=JSON.parse(execFileSync('npm',['pack','--dry-run','--json','--ignor
 const files=new Map(pack.files.map(f=>[f.path,f]))
 assert.equal(manifest.license,'Apache-2.0')
 assert.ok(files.has('LICENSE'))
-for (const path of ['index.js','client.js',manifest.dsh.bundle.patch.slice(2),'README.md','README.ru.md','SECURITY.md','CONTRIBUTING.md','docs/DETAIL.md','icon.svg','locale/en.json','locale/ru.json']) assert.ok(files.has(path),path)
+for (const path of ['index.js','client.js',manifest.dsh.bundle.patch.slice(2),'README.md','README.ru.md','SECURITY.md','CONTRIBUTING.md','icon.svg','locale/en.json','locale/ru.json','lib/mcp.js','lib/mcp-http.js','lib/shield.js','lib/credentials.js']) assert.ok(files.has(path),path)
+for(const language of ['en','ru']){
+  const {meta}=JSON.parse(readFileSync(`locale/${language}.json`,'utf8'))
+  assert.ok(meta.title && meta.description && (!meta.detail||files.has(meta.detail)))
+  const page=readFileSync(language==='en'?'README.md':'README.ru.md','utf8')
+  assert.match(page,/Vault Shield/);assert.match(page,/hybrid-vault@beta/)
+  assert.doesNotMatch(page,/Universal MCP|Универсальн|0\.6\.0-beta/i)
+}
 for(const [path] of files){
   assert.doesNotMatch(path,/(?:^|\/)(?:\.|node_modules|vault\.json|requests-v2\.json|device-key|audit\.jsonl)|\.(?:bak|hvbackup|tgz|app|p12|pem|key)(?:$|\/)/i)
   const bytes=readFileSync(path)

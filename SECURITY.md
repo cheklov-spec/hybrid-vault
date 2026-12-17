@@ -12,7 +12,9 @@ For a private report, provide the plugin and DSH versions, platform, install met
 
 - **Host:** the Vault UI sends values to the DSH host via owner-restricted RPC, not as assistant messages. The host decrypts entries in memory while unlocked. Trust the OS, host, UI, local account, installed plugins and any tools allowed to inspect or modify this environment. A compromised host, malicious code running as the same user, a keylogger or access to process memory is outside the protection model. Memory clearing is best effort.
 - **Agent:** the chat card passes a reference only when you continue. While unlocked, metadata tools can disclose titles, record IDs, field names, labels and related metadata. A reference is not permission to send a key. Never enter secrets in message text, prompts, reasons, titles, labels, placeholders or URLs.
-- **Network:** approved discovery operations send a bearer credential to the displayed HTTPS endpoint. One approval covers one operation, potentially including multiple protocol requests or pages. The destination must be trusted with the full credential. Redirects are rejected. Only filtered names and counts are returned, but filtering cannot prevent a malicious server from encoding sensitive data in a response. Treat names as untrusted data, not instructions. An origin restriction does not govern manual clipboard use.
+- **Shield:** plain text pasted into a supported chat editor is scanned locally. Recognition and saving are on by default for initialized v2 vaults, including during idle lock. A detected key is sent to the DSH host, not inserted as plaintext into the draft. Detection is not guaranteed. Typing, files, drag-and-drop, other editors and unsupported formats are not protected. Turning off warnings lets ambiguous input through. Use the private card for sensitive values. Clearing a draft does not delete saved entries. Treat names and addresses as public metadata.
+- **Network:** a grant covers all current and future tools at the approved endpoint across chats, including changes, until revoked. The HTTPS server receives the actual key, and tool results may enter model context and session logs. Redirects are rejected. Filtering cannot stop malicious servers from encoding secrets in a response. Treat all server output as untrusted. Disconnecting does not revoke the upstream key or undo completed requests.
+- **Idle lock:** with a working system observer, approved connections may retain per-entry decryption keys in memory for up to eight hours after sign-in even when the Vault UI locks. Manual lock, received sleep/lock notifications, monitor loss and restarting end that session. Unlocking restores eligible connections. Key rotation preserves the grant. Use manual lock before leaving the device.
 - **Clipboard:** revealing a field and copying it are distinct. A lock does not erase the clipboard. Optional timed clearing needs a running UI and clipboard access, and cannot retract copies captured by other apps, synchronization or history managers.
 
 ## Local data and recovery
@@ -24,9 +26,14 @@ The host directory defaults to `~/.dsh/hybrid-vault`; `storeDir` can override it
 | `vault.json`, `vault-v2.pin` | Encrypted v2 entries and a separate local public-key fingerprint. Keep both together. File sizes, record counts and structural metadata are not hidden. |
 | `requests-v2.json` | Plaintext request descriptors, session coordinates and receipts, not submitted field values. May expose business context. Old rows are pruned on subsequent changes, not on a guaranteed timer. |
 | `audit.jsonl` and settings | Local event metadata, including timestamps and some identifiers, and preferences. Not a tamper-proof ledger. |
+| `mcp-names.json` and DSH credentials | Server names and vault ID are indexed locally. DSH stores opaque service references, not API keys. Neither alone grants access. |
 | `.hvbackup` | Portable, password-protected export of records. Excludes biometric unlock material, local settings, requests and activity logs. Older exports still require their original password. |
 
 V2 uses scrypt for password-based key wrapping, X25519 for per-record key agreement, HKDF-SHA256 and AES-256-GCM. Locked additions use the public key. An authenticated checkpoint covers records at the last unlocked mutation; later locked additions are encrypted but not sender-authenticated. The local pin does not stop replacement of both files, rollback, removal or injection of unconfirmed additions. An earlier raw snapshot can retain old unlock methods. Changing passwords re-wraps a key, not all historical copies. Legacy migrations retain a backup; protect old device-mode keys separately.
+
+## Connection limits
+
+Supports MCP Streamable HTTP over HTTPS with Bearer or X-API-Key. No stdio, OAuth, URL queries, redirects or arbitrary headers. Responses include text and structured data, not binary attachments. Check operation status before retrying after an uncertain result. Portable backups do not transfer grants. For migration from older builds, back up before updating; do not downgrade a live vault.
 
 ## Native helpers
 

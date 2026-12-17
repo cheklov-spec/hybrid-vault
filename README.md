@@ -2,49 +2,40 @@
 
 ![Hybrid Vault for DeepSeek Harness](https://raw.githubusercontent.com/cheklov-spec/hybrid-vault/main/assets/hybrid-vault.png)
 
+**Paste credentials. Connect MCP servers. Keep secrets out of AI conversations.**
+
+[Русский](https://github.com/cheklov-spec/hybrid-vault/blob/main/README.ru.md) · [npm](https://www.npmjs.com/package/hybrid-vault) · [Releases](https://github.com/cheklov-spec/hybrid-vault/releases)
+
+Connect a service once. In your next chat, just ask: *“What’s the status of my support ticket?”* Hybrid Vault keeps your API key encrypted on your DeepSeek Harness host. You don’t have to paste it again or explain how to connect.
+
+## Get started
+
+1. In **Plugins → Add plugin**, enter `hybrid-vault@beta`. Check that the publisher is `dcheklov` and you’re installing **0.9 or later** for Shield and MCP connections.
+2. Select **Set up Hybrid Vault** in chat. Create a master password in the Vault dialog, never in a message. Keep it somewhere safe: Vault can’t recover it.
+3. When the agent asks for a key, choose a saved entry or add one in the Vault card. The agent gets a reference instead of the key.
+
+**Updating?** First choose **Vault → Vault settings → Download backup**. Keep the password you used when you made the backup.
+
+## Vault Shield catches secrets as you paste
+
+Paste a service configuration into chat. When Shield recognizes a key, it saves it to Vault and replaces it in your draft **before you send**. You can rename or delete the entry right there. Closing the card keeps the entry.
+
+Try this with a fake key:
+
+```text
+API_KEY=demo_example_token_123456
+```
+
+You should see `API_KEY=[vault:sec_…]` in the draft. **Check before sending.** Shield can miss secrets and doesn’t check typing or files. Paste checks and automatic saving are on by default. Change either in **Vault settings → Vault Shield**.
+
+## Use the same connection in every chat
+
+Choose **Connect MCP** on the card or in the entry’s details. Check the server address, then select **Connect and allow**. Use **Test** to check the connection without making changes.
+
+Only connect servers you trust. The server receives your key. Approval covers all its current and future tools across chats, including actions that change data. **Disconnect** revokes access without deleting your key.
+
+Touch ID is optional and experimental on Apple Silicon Macs with macOS 13+ and native DSH Desktop. When available, it lets you unlock without leaving chat.
+
 **Your secrets belong to you, not your AI.**
 
-Copyright 2026 cheklov-spec · [Apache License 2.0](LICENSE)
-
-[Русский](README.ru.md) · [Security and privacy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
-
-Hybrid Vault adds a **Vault** tab and credential request cards to DeepSeek Harness (DSH). Enter a new key in a card or select a compatible record. The agent gets a reference, not the value entered in the form. Saving, continuing the conversation and authorizing a network operation are three separate actions.
-
-**Public beta:** [Download 0.6.0-beta.1 from GitHub Releases](https://github.com/cheklov-spec/hybrid-vault/releases/tag/v0.6.0-beta.1). This is a third-party plugin, not an official DSH bundle. Start with disposable credentials. No independent security audit has been performed.
-
-## Install and update
-
-- **From source now:** follow [the development instructions](CONTRIBUTING.md), then enter the absolute package directory in **Plugins → Add plugin**. Keep the directory in place: DSH links it. Git sources do not include native binaries.
-- **From GitHub Releases:** download `hybrid-vault-0.6.0-beta.1.tgz` and `SHA256SUMS.txt` into the same folder. Verify with `shasum -a 256 -c SHA256SUMS.txt` on macOS, then enter the absolute path to the `.tgz` in **Plugins → Add plugin**. Choose the `.tgz`, not the source ZIP.
-- **npm:** check that `hybrid-vault@0.6.0-beta.1` is available from `dcheklov`, then enter `hybrid-vault@beta` in **Plugins → Add plugin**. If the package is unavailable, use the GitHub release above.
-- **Update:** export a backup first. For registry installs use **Plugins → Refresh → Hybrid Vault → Versions** when a newer compatible release is available. For a linked checkout, review changes, update the source and reload the plugin. Never run two hosts against one storage directory. Do not downgrade against live data.
-
-Use a trusted DSH host and check the package's `engines.dsh` requirement. The vault lives on the **host**, not necessarily on the device displaying the UI.
-
-## First five minutes
-
-1. In chat, select **Set up Hybrid Vault**. **Later** hides the invitation; you can start from **Vault** or the first request card instead.
-2. Create and confirm a unique master password in the plugin dialog, **never in a chat message**. Keep it separately. The plugin cannot recover a forgotten password.
-3. If offered, enable Touch ID or skip it. The master password remains available.
-4. Add a test entry, lock Vault, then unlock and verify the entry. Under **Vault settings**, review idle locking (default: 15 minutes) and download an encrypted backup.
-5. Ask the main agent to request a credential using `vault_request`. Check the purpose, then save a new value or select an existing one. **Continue** sends a reference to the current conversation. Request cards expire after 30 minutes.
-
-You can add a new record while a v2 vault is locked. Reading, choosing, editing or deleting existing records requires unlocking. Use categories, tags, favorites and expiry filters to find records. Expiry dates include the entire UTC day. The password generator creates a 24-character password locally; it does not change any account password for you.
-
-## What the agent and servers see
-
-- `vault_list` and `vault_describe` can show metadata such as titles, references and field labels while unlocked. Do not put secrets in titles, reasons, labels, placeholders or URLs.
-- `vault_use` requires one-time approval. **The displayed destination receives the API key.** Check it before approving. The supported operations list Hapy or OpenAI model IDs and MCP tool or resource names, not resource contents. OpenAI requires an explicit binding to `https://api.openai.com`. MCP requires exact HTTPS endpoints configured in `allowedMcpUrls` and is off by default.
-- A record's optional HTTPS origin restriction further limits plugin requests; it does not limit manual copying. Treat server responses as untrusted. See [the security model](SECURITY.md).
-
-## Backup and recovery
-
-Use **Vault settings → Download encrypted backup**. Protect the `.hvbackup` file and keep the password used **at export time** separately. Test recovery in a separate vault. In an unlocked v2 destination, select **Import from backup**, supply that password, review the file and counts, then confirm within 60 seconds. Import creates new records and renames collisions; importing twice creates duplicates. The limit is 12 MiB. Touch ID, history, settings and activity logs are not transferred.
-
-Storage defaults to `~/.dsh/hybrid-vault` on the host. For a filesystem backup, close DSH and preserve `vault.json` **together with** `vault-v2.pin`. Never replace the only copy when troubleshooting. If history is damaged, preserve it before recovery; the Vault tab can still work without chat cards.
-
-## Experimental macOS integration
-
-**Touch ID is experimental and Apple Silicon only.** It requires native arm64 DSH Desktop on macOS 13+ with enrolled fingerprints. Detection runs on the DSH host without a fingerprint prompt. When unavailable, biometric sign-in actions are hidden and the v2 settings switch is disabled. A previous enrollment can still be removed after password login. If fingerprints change or you move to another Mac, unlock with your password and set up Touch ID again.
-
-The npm beta is packaged with ad-hoc-signed local helpers for Touch ID and lock notifications. They are not Developer ID releases. Gatekeeper, filesystem permissions or package layout may prevent execution. Do not bypass macOS protections. Use the password and manual locking if helpers are unavailable. Sleep and screen-lock notifications are best effort; always lock Vault before leaving your device. Source builds require [explicit manual compilation](CONTRIBUTING.md); installation does not run build scripts.
+[Security & privacy](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md) · [Report a bug](https://github.com/cheklov-spec/hybrid-vault/issues) · [Apache 2.0](https://github.com/cheklov-spec/hybrid-vault/blob/main/LICENSE)

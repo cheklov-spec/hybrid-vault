@@ -1,0 +1,304 @@
+    const shieldUiText = {
+      ru: {
+        protect:'Проверять вставленный текст',
+        hint:'Ручной ввод и файлы не проверяются. Shield может пропустить секрет.',
+        off:'Секреты попадут в черновик без замены.',
+        autoSave:'Сохранять автоматически',
+        autoHint:'Даже если Vault закрыт. В чат вставляется ссылка.',
+        confirmHint:'Перед сохранением Shield спросит разрешение.',
+        warn:'Блокировать подозрительные вставки',
+        warnHint:'Если Shield не уверен, вставка остановится.',
+        warnOff:'При сомнении Shield вставит текст без замены.',
+        changed:'Сохранено', settingsError:'Не удалось сохранить настройки Shield.',
+        saved:'Сохранено в Vault', replace:'Новое значение (пусто — оставить текущее)',
+        publicTitle:'Название видно агенту. Не включайте в него секрет.',
+        confirm:'Удалить запись из Vault? Ссылки на неё перестанут работать. Удаление не отзывает ключ на сервере.',
+        locked:'Разблокируйте Vault, чтобы продолжить.',
+        close:'Закрыть', closeHint:'Скрыть карточку, не удаляя запись',
+        usePassword:'Войти по мастер-паролю', unlockTitle:'Разблокировать Hybrid Vault',
+        privateInput:'Пароль вводится только в этом окне и не отправляется в чат.',
+        passwordFailed:'Не удалось войти. Проверьте мастер-пароль.',
+        noDialog:'Откройте вкладку Vault для разблокировки.',
+        lockedAgain:'Vault заблокирован. Введённое значение очищено.',
+        failed:'Не удалось подтвердить действие. Проверьте запись на вкладке Vault.',
+        stale:'Запись изменена или удалена. Откройте актуальную версию на вкладке Vault.',
+        touchFailed:'Touch ID не подтвердил вход. Повторите попытку или введите мастер-пароль.',
+      },
+      en: {
+        protect:'Check pasted text',
+        hint:'Typing and files are not checked. Shield can miss secrets.',
+        off:'Pasted secrets enter the draft unmasked.',
+        autoSave:'Save automatically',
+        autoHint:'Saves even when locked. Chat gets a reference.',
+        confirmHint:'Shield asks before saving.',
+        warn:'Block suspicious pastes',
+        warnHint:'Shield stops the paste if detection is uncertain.',
+        warnOff:'Uncertain matches enter the draft unmasked.',
+        changed:'Saved', settingsError:'Could not save Shield settings.',
+        saved:'Saved in Vault', replace:'New value (leave empty to keep the current value)',
+        publicTitle:'The agent can see the name. Never put a secret in it.',
+        confirm:'Delete this Vault entry? Its references will stop working. This does not revoke the key on the server.',
+        locked:'Unlock Vault to continue.',
+        close:'Close', closeHint:'Hide this card without deleting the entry',
+        usePassword:'Use master password', unlockTitle:'Unlock Hybrid Vault',
+        privateInput:'Enter your password only in this window. It will not be sent to chat.',
+        passwordFailed:'Could not unlock Vault. Check your master password.',
+        noDialog:'Open the Vault tab to unlock.',
+        lockedAgain:'Vault locked. Your unsaved value was cleared.',
+        failed:'Could not confirm this action. Check the entry on the Vault tab.',
+        stale:'Entry changed or deleted. Open the current version on the Vault tab.',
+        touchFailed:'Touch ID did not confirm access. Try again or use your master password.',
+      },
+    }
+    const shieldUiLocale = t => t.locale().toLowerCase().startsWith('ru') ? shieldUiText.ru : shieldUiText.en
+
+    function ShieldSettings({api,t,status,refresh,run,busy}) {
+      const l=shieldUiLocale(t)
+      const [feedback,setFeedback]=React.useState('')
+      const options=status?.shield
+      if (!status?.unlocked || !options) return null
+      function toggle(name) {
+        if (busy || (name!=='enabled' && !options.enabled)) return
+        const next={enabled:!!options.enabled,autoSave:!!options.autoSave,warn:!!options.warn,[name]:!options[name]}
+        void run('shield',async()=>{
+          setFeedback('')
+          try {
+            const result=await api.configureShield(next)
+            if (result?.[name]!==next[name]) throw Error()
+            setFeedback('changed')
+          } catch { setFeedback('settingsError') }
+          finally { await refresh() }
+        })
+      }
+      function control(name,label,note) {
+        return h('div',{key:name},h('button',{
+          type:'button',role:'switch','aria-checked':!!options[name],className:'hv_btn hv_switch',
+          disabled:!!busy || (name!=='enabled' && !options.enabled),onClick:()=>toggle(name),
+        },h('span',{className:'hv_switch_track','aria-hidden':true},null),label),
+        h('p',{className:'hv_note'},note))
+      }
+      return h('section',{className:'hv_block','aria-label':'Vault Shield'},
+        h('strong',null,'Vault Shield'),control('enabled',l.protect,options.enabled?l.hint:l.off),
+        options.enabled && control('autoSave',l.autoSave,options.autoSave?l.autoHint:l.confirmHint),
+        options.enabled && control('warn',l.warn,options.warn?l.warnHint:l.warnOff),
+        feedback==='settingsError'?errorBox(l.settingsError):feedback && h('div',{className:'hv_notice',role:'status'},l.changed))
+    }
+
+    // No password in React state, parent forms, events sent to chat or callbacks.
+    // The password input is only mounted inside the native modal dialog.
+    function InlineUnlock({api,t,onUnlocked,onCancel}) {
+      const l=shieldUiLocale(t)
+      const [touch,setTouch]=React.useState(false)
+      const [modal,setModal]=React.useState(false)
+      const [busy,setBusy]=React.useState('')
+      const [error,setError]=React.useState('')
+      const dialog=React.useRef(null),input=React.useRef(null)
+      const pending=React.useRef(false),live=React.useRef(false),finished=React.useRef(false)
+      const unlocked=React.useRef(onUnlocked)
+      React.useLayoutEffect(()=>{unlocked.current=onUnlocked},[onUnlocked])
+      function clear() { if (input.current) input.current.value='' }
+      function complete(explicit=false) {
+        if (!live.current || finished.current) return
+        finished.current=true;clear();setModal(false);setError('')
+        unlocked.current(explicit)
+      }
+      React.useEffect(()=>{
+        live.current=true
+        let disposed=false, generation=0
+        async function refresh() {
+          if (disposed || pending.current || finished.current || document.hidden) return
+          const current=++generation
+          const state=await api.status().catch(()=>null)
+          if (disposed || current!==generation || pending.current || finished.current) return
+          if (state?.unlocked) return complete()
+          setTouch(Boolean(state?.touchAvailable && state?.touchId))
+        }
+        void refresh()
+        window.addEventListener('focus',refresh)
+        return ()=>{disposed=true;live.current=false;window.removeEventListener('focus',refresh)}
+      },[api])
+      React.useLayoutEffect(()=>{
+        if (!modal) return
+        const node=dialog.current,field=input.current
+        try {node.showModal();field.focus()}
+        catch {clear();setModal(false);setError(l.noDialog);return}
+        function redactPassword(){field.value=''}
+        window.addEventListener('blur',redactPassword)
+        document.addEventListener('visibilitychange',redactPassword)
+        return ()=>{
+          redactPassword()
+          window.removeEventListener('blur',redactPassword)
+          document.removeEventListener('visibilitychange',redactPassword)
+          if (node.open) node.close()
+        }
+      },[modal,l])
+      function dismiss() {
+        if (pending.current) return
+        clear();setError('');setModal(false)
+      }
+      async function unlock(method) {
+        if (pending.current || finished.current) return
+        if (method==='password' && (!dialog.current?.open || !input.current?.value)) {
+          input.current?.focus();return
+        }
+        pending.current=true;setBusy(method);setError('')
+        try {
+          const result=method==='touch'?api.touchAccess('unlock'):api.unlock(input.current.value)
+          clear()
+          const state=await result
+          if (!state?.unlocked) throw Error()
+          complete(true)
+        } catch {
+          clear()
+          if (live.current) setError(method==='touch'?l.touchFailed:l.passwordFailed)
+        } finally {
+          pending.current=false
+          if (live.current) setBusy('')
+        }
+      }
+      function stop(event){event.stopPropagation()}
+      return h('div',{className:'hv_block','aria-busy':!!busy},
+        h('p',{className:'hv_note'},l.locked),!modal && errorBox(error),
+        h('div',{className:'hv_bar'},
+          touch && h('button',{type:'button',className:'hv_btn hv_touch primary',disabled:!!busy,onClick:()=>void unlock('touch')},
+            fingerprint(),t(busy==='touch'?'touchWait':'touchOpen')),
+          h('button',{type:'button',className:touch?'hv_btn':'hv_btn primary',disabled:!!busy,
+            onClick:()=>{setError('');setModal(true)}},l.usePassword),
+          onCancel && h('button',{type:'button',className:'hv_btn',disabled:!!busy,onClick:()=>onCancel()},t('cancel'))),
+        modal && h('dialog',{className:'hv_setup_dialog',ref:dialog,'aria-label':l.unlockTitle,
+          onCancel:e=>{e.preventDefault();e.stopPropagation();dismiss()},onPaste:stop,onInput:stop,onKeyUp:stop,
+          onKeyDown:e=>{
+            e.stopPropagation()
+            if (e.key==='Enter' && e.target===input.current && !e.nativeEvent.isComposing) {
+              e.preventDefault();void unlock('password')
+            }
+          }},h('div',{className:'hv_card'},
+            h('strong',null,l.unlockTitle),h('p',{className:'hv_note'},l.privateInput),
+            h('label',{className:'hv_field'},h('span',{className:'hv_label'},t('masterPassword')),
+              h('input',{ref:input,type:'password',form:'',autoComplete:'off',spellCheck:false,autoCorrect:'off',autoCapitalize:'none',
+                className:'hv_input',disabled:!!busy})),
+            errorBox(error),h('div',{className:'hv_bar'},
+              h('button',{type:'button',className:'hv_btn primary',disabled:!!busy,onClick:()=>void unlock('password')},t(busy?'working':'unlock')),
+              h('button',{type:'button',className:'hv_btn',disabled:!!busy,onClick:dismiss},t('cancel'))))))
+    }
+
+    function ShieldReceipt(props) {
+      const {id,revision}=props.entry
+      return h(ShieldReceiptBody,{...props,key:`${id}:${revision}`})
+    }
+    function ShieldReceiptBody({api,t,entry,onChange,onRemove,onClose}) {
+      const l=shieldUiLocale(t)
+      const [mode,setMode]=React.useState('')
+      const [locked,setLocked]=React.useState(null)
+      const [title,setTitle]=React.useState(entry.title)
+      const [value,setValue]=React.useState('')
+      const [error,setError]=React.useState('')
+      const [busy,setBusy]=React.useState('')
+      const pending=React.useRef(false)
+      const live=React.useRef(false)
+      React.useEffect(()=>{
+        live.current=true
+        const clear=()=>setValue('')
+        window.addEventListener('blur',clear)
+        document.addEventListener('visibilitychange',clear)
+        return ()=>{
+          live.current=false
+          window.removeEventListener('blur',clear)
+          document.removeEventListener('visibilitychange',clear)
+        }
+      },[])
+      function close() {
+        setMode('');setLocked(null);setTitle(entry.title);setValue('');setError('')
+      }
+      function requireAccess() {
+        setValue('');setTitle(entry.title)
+        setLocked(true)
+      }
+      async function credentialChanged() {
+        if (!live.current || pending.current) return
+        pending.current=true;setBusy('refresh');setError('')
+        try {
+          const {entries}=await api.list()
+          if (!live.current) return
+          const updated=entries.find(item=>item.id===entry.id)
+          if (!updated || !Number.isSafeInteger(updated.revision) || updated.revision<entry.revision) return setError(l.stale)
+          onChange({id:entry.id,title:updated.title,mask:entry.mask,revision:updated.revision})
+        } catch { if(live.current)setError(l.failed) }
+        finally {pending.current=false;if(live.current)setBusy('')}
+      }
+      // Check again at commit time. No edit or delete is replayed after an unlock.
+      React.useEffect(()=>{
+        if (!mode || locked || busy) return
+        let cancelled=false,timer
+        async function check() {
+          const state=await api.status().catch(()=>null)
+          if (cancelled || pending.current) return
+          if (!state?.unlocked) {requireAccess();setError(l.lockedAgain)}
+          else timer=setTimeout(check,1000)
+        }
+        timer=setTimeout(check,1000)
+        return ()=>{cancelled=true;clearTimeout(timer)}
+      },[api,mode,locked,busy,l])
+      async function act(action) {
+        if (pending.current) return
+        pending.current=true;setBusy(action);setError('')
+        if (action==='save') setValue('')
+        try {
+          if (action==='edit' || action==='delete') setMode(action)
+          const state=await api.status()
+          if (!live.current) return
+          if (!state?.unlocked) {requireAccess();return}
+          setLocked(null)
+          if (action==='save' && mode==='edit') {
+            const updated=await api.editShield({id:entry.id,revision:entry.revision,title:title.trim(),value})
+            if (updated?.id!==entry.id || !Number.isSafeInteger(updated.revision) ||
+                typeof updated.title!=='string' || typeof updated.mask!=='string') throw Error()
+            if (live.current) {
+              close()
+              onChange({id:updated.id,title:updated.title,mask:updated.mask,revision:updated.revision})
+            }
+          } else if (action==='confirm' && mode==='delete') {
+            await api.remove(entry.id,entry.revision)
+            if (live.current) {close();onRemove()}
+          }
+        } catch (failure) {
+          if (!live.current) return
+          const reason=`${failure?.code} ${failure?.message}`
+          if (/DSH_LINKED|Revoke DSH/i.test(reason)) {close();setError(t.locale().toLowerCase().startsWith('ru')?'Сначала отзовите доступ DSH.':'Revoke DSH access first.')}
+          else if (/STALE_ENTRY|NOT_FOUND|not found|record has changed/i.test(reason)) {close();setError(l.stale)}
+          else if (/VAULT_LOCKED|vault is locked/i.test(reason)) {requireAccess();setError(l.lockedAgain)}
+          else {close();setError(l.failed)}
+        } finally {pending.current=false;if(live.current)setBusy('')}
+      }
+      function button(label,action,style='',disabled=false) {
+        return h('button',{type:'button',className:`hv_btn ${style}`,disabled:!!busy || disabled,
+          onClick:()=>action==='cancel'?close():void act(action)},label)
+      }
+      const cancel=button(t('cancel'),'cancel')
+      const checking=busy==='edit' || busy==='delete'
+      const changed=title.trim()!==entry.title || !!value
+      return h('section',{className:'hv_receipt','aria-busy':!!busy},
+        h('strong',{title:entry.title},entry.title),h('code',null,entry.mask),
+        h('span',{className:'hv_notice',role:'status'},'✓ ',l.saved),
+        !mode && h('div',{className:'hv_bar'},
+          entry.template==='api-key' && h(McpConnect,{api,t,id:entry.id,suggestion:entry.suggestion,onChanged:credentialChanged}),
+          entry.template==='api-key' && !entry.suggestion && h(CredentialControl,{api,t,id:entry.id,onChanged:credentialChanged}),
+          button(t('edit'),'edit','small'),button(t('remove'),'delete','small danger'),
+          onClose && h('button',{type:'button',className:'hv_btn small',disabled:!!busy,title:l.closeHint,onClick:()=>onClose()},l.close)),
+        error && h('div',{className:'hv_hint'},errorBox(error)),
+        mode && h('div',{className:'hv_hint hv_block',onKeyDown:e=>{
+          e.stopPropagation()
+          if (!busy && e.key==='Escape') {e.preventDefault();close()}
+        },onPaste:e=>e.stopPropagation()},
+          checking?h('div',{role:'status'},t('working')):locked?h(InlineUnlock,{api,t,onUnlocked:()=>{setLocked(null);setError('')},onCancel:close})
+          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},l.confirm),
+            h('div',{className:'hv_bar'},button(t('remove'),'confirm','danger'),cancel))
+          :h('form',{className:'hv_form',autoComplete:'off',onSubmit:e=>{
+            e.preventDefault();e.stopPropagation()
+            if (title.trim() && changed && (!value || value.trim())) void act('save')
+          }},field(t('fieldTitle'),title,setTitle,{maxLength:120,required:true,disabled:!!busy}),
+            h('p',{className:'hv_note'},l.publicTitle),
+            field(l.replace,value,setValue,{sensitive:true,disabled:!!busy,maxLength:65536}),
+            h('div',{className:'hv_bar'},h('button',{type:'submit',className:'hv_btn primary',
+              disabled:!!busy || !title.trim() || !changed || (!!value && !value.trim())},t(busy?'working':'save')),cancel))))
+    }

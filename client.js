@@ -49,10 +49,10 @@ window.__ModuleLoader__.load({
       touchSetup:'Set up Touch ID', touchFirst:'First unlock with your master password. Then switch on Touch ID in Vault settings.',
       origin:'Restrict to HTTPS origin (optional)', originError:'Enter an HTTPS origin without path, credentials or query, e.g. https://api.example.com.',
       clipFailed:'Clipboard could not be cleared. Clear it manually.',
-      touchUnavailable:'Unavailable here. Experimental support requires native Apple Silicon Desktop, macOS 13+, an enrolled fingerprint and a working helper.',
+      touchUnavailable:'Unavailable. Requires Apple Silicon, macOS 13+ and a working Touch ID setup.',
       touchBeta:'Experimental', touchForget:'Remove saved enrollment',
-      touchHint:'Use Touch ID on this Mac. Keep your master password: you’ll need it if your saved fingerprints change.',
-      touchEnabled:'Touch ID is set up. If your fingerprints change, unlock with your master password, then disable and re-enable Touch ID.', touchDisabled:'Touch ID disabled.',
+      touchHint:'Unlock with your fingerprint or master password.',
+      touchEnabled:'If fingerprints change, use your master password and set up Touch ID again.', touchDisabled:'Touch ID disabled.',
       touchMissing:'Touch ID is set up but unavailable on this Mac. Use your master password.', touchError:'Touch ID did not unlock the vault. Use your master password. If your fingerprints changed, set up Touch ID again.',
       touchChangeError:'Could not change the Touch ID setting. Your master password still works.',
       upgraded:'Vault upgraded. You can now save while locked.', continuedFallback:'Saved. Return to this task manually if needed.',
@@ -130,10 +130,10 @@ window.__ModuleLoader__.load({
       touchSetup:'Настроить Touch ID', touchFirst:'Сначала войдите по мастер-паролю. Затем включите Touch ID в настройках Vault.',
       origin:'Разрешённый HTTPS-сервис (необязательно)', originError:'Укажите HTTPS-адрес без пути, учётных данных и параметров, например https://api.example.com.',
       clipFailed:'Не удалось очистить буфер обмена. Очистите его вручную.',
-      touchUnavailable:'Недоступно. Нужны Desktop для Apple Silicon, macOS 13+, настроенный отпечаток и рабочий компонент Vault.',
+      touchUnavailable:'Недоступно. Нужны Apple Silicon, macOS 13+ и настроенный Touch ID.',
       touchBeta:'Экспериментально', touchForget:'Удалить привязку Touch ID',
-      touchHint:'Используйте Touch ID на этом Mac. Сохраните мастер-пароль: он понадобится, если вы измените набор отпечатков.',
-      touchEnabled:'Touch ID настроен. Если набор отпечатков изменится, войдите по мастер-паролю, затем отключите и снова включите Touch ID.', touchDisabled:'Touch ID отключён.',
+      touchHint:'Вход по отпечатку или мастер-паролю.',
+      touchEnabled:'Если отпечатки изменятся, войдите по мастер-паролю и настройте Touch ID заново.', touchDisabled:'Touch ID отключён.',
       touchMissing:'Touch ID настроен, но недоступен на этом Mac. Используйте мастер-пароль.', touchError:'Не удалось разблокировать через Touch ID. Введите мастер-пароль. Если набор отпечатков изменился, настройте Touch ID заново.',
       touchChangeError:'Не удалось изменить настройку Touch ID. Мастер-пароль по-прежнему действует.',
       upgraded:'Хранилище обновлено. Теперь можно добавлять секреты при блокировке.', continuedFallback:'Сохранено. При необходимости продолжите задачу вручную.',
@@ -180,7 +180,8 @@ window.__ModuleLoader__.load({
       .hv_card, .hv_pending, .hv_group { display:flex; flex-direction:column; gap:12px; min-width:0; padding:16px; border:1px solid var(--dsw-alias-border-l1); border-radius:var(--dsw-radius-lg,12px); background:var(--dsw-alias-card-fill); }
       .hv_group { padding:0; gap:0; }
       .hv_pending { margin:8px 0; }
-      .hv_welcome { margin:6px 0; padding:10px 14px; gap:8px; }
+      .hv_welcome { box-sizing:border-box; width:calc(100% - 32px);max-width:var(--dsh-chat-content-width,760px);margin:6px auto; padding:10px 14px; gap:8px;overflow-wrap:anywhere; }
+      .hv_shield_dock { width:calc(100% - 32px);max-width:var(--dsh-chat-content-width,760px);margin:4px auto;max-height:36vh;overflow:auto;overflow-wrap:anywhere; }
       .hv_setup_dialog { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-card-fill); border:0; border-radius:14px; width:min(420px,90vw); padding:0; max-height:85vh; overflow:auto; margin:auto; }
       .hv_setup_dialog::backdrop { background:color-mix(in srgb,var(--dsw-alias-label-primary) 24%,transparent); }
       .hv_setup_dialog .hv_card { padding:22px; }
@@ -199,6 +200,9 @@ window.__ModuleLoader__.load({
       .hv_card.hv_settings { padding:0; gap:0; }
       .hv_settings > .hv_btn { width:100%; padding:11px 14px; border:0; text-align:start; font-size:13px; }
       .hv_settings_body { display:grid; gap:12px; min-width:0; padding:0 14px 14px; }
+      .hv_settings_body > .hv_block + .hv_block { border-top:1px solid var(--dsw-alias-border-l1); padding-top:12px; }
+      .hv_settings .hv_note { line-height:1.45; }
+      .hv_settings .hv_switch + .hv_note { margin-top:4px; }
       .hv_settings .hv_idle { width:auto; padding:5px 8px; }
       .hv_settings .hv_meta { font-weight:400; }
       .hv_btn.hv_touch { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:44px; font-size:14px; }
@@ -271,6 +275,9 @@ window.__ModuleLoader__.load({
         migrate: 'password', keyAccess:'action', touchAccess:'action',
         changePassword:'request', setIdle:'minutes', choices:'request', selectRequest:'request',
         activity:null, backup:null, previewBackup:'request', importBackup:'request', setClipboard:'seconds',
+        shieldPolicy:null,configureShield:'request',saveShield:'request',editShield:'request',
+        credentialStatus:'request',credentialAction:'request',pendingAccess:'request',finishAccess:'request',
+        mcpInfo:'request',mcpConnect:'request',mcpDisconnect:'request',mcpTest:'request',
         welcome:null, deferWelcome:null,
         save: 'entry',
         remove: 'request',
@@ -307,6 +314,14 @@ window.__ModuleLoader__.load({
       const receipts = new Map()
       const listeners = new Set()
       const setupListeners=new Set()
+      const shieldListeners=new Set()
+      let policy,policyVersion=0
+      function updatePolicy(value) {
+        if (typeof value?.enabled!=='boolean') return
+        if (policy && ['enabled','autoSave','warn'].every(k=>policy[k]===value[k])) return
+        policy=value
+        for(const listener of shieldListeners)listener()
+      }
       function notifySetup() { for (const listener of setupListeners) listener() }
       function publish(key,receipt) {
         receipts.set(key,receipt)
@@ -384,6 +399,23 @@ window.__ModuleLoader__.load({
         activity:()=>call('activity'), backup:()=>call('backup'),
         previewBackup:request=>call('previewBackup',request), importBackup:request=>call('importBackup',request),
         setClipboard:seconds=>call('setClipboard',seconds),
+        shieldSnapshot:()=>policy,
+        onShield:fn=>{shieldListeners.add(fn);return ()=>shieldListeners.delete(fn)},
+        refreshShield:async()=>{
+          const current=++policyVersion
+          const next=await call('shieldPolicy')
+          if(current===policyVersion)updatePolicy(next)
+        },
+        configureShield:async request=>{
+          const next=await call('configureShield',request)
+          ++policyVersion;updatePolicy(next);return next
+        },
+        credentialStatus:request=>call('credentialStatus',request),credentialAction:request=>call('credentialAction',request),
+        mcpInfo:request=>call('mcpInfo',request),mcpConnect:request=>call('mcpConnect',request),
+        mcpDisconnect:request=>call('mcpDisconnect',request),mcpTest:request=>call('mcpTest',request),
+        pendingAccess:request=>call('pendingAccess',request),finishAccess:request=>call('finishAccess',request),
+        saveShield:request=>call('saveShield',request),
+        editShield:request=>call('editShield',request),
         choices: request => call('choices',request),
         selectRequest: request => formCall('selectRequest',request),
         save: (entry) => call('save', entry),
@@ -438,6 +470,7 @@ window.__ModuleLoader__.load({
       return /HISTORY_UNAVAILABLE|history (is )?unavailable/i.test(`${error?.code} ${error?.message}`)
     }
     function errorText(error, t) {
+      if (/DSH_LINKED|Revoke DSH/i.test(`${error?.code} ${error?.message}`)) return t.locale().toLowerCase().startsWith('ru')?'Сначала отзовите доступ DSH в деталях записи.':'Revoke DSH access in the entry details first.'
       if (/INVALID_ORIGIN|invalid origin/i.test(`${error?.code} ${error?.message}`)) return t('originError')
       // Do not display server text, paths or values supplied by the transport.
       const message = `${error?.code} ${error?.message}`
@@ -569,7 +602,8 @@ window.__ModuleLoader__.load({
     // Passive probes must never invoke touchAccess, read entries or clear a draft.
     function syncCapabilities(previous,current) {
       if (!previous || previous.unlocked!==current.unlocked || previous.vaultId!==current.vaultId) return previous
-      return ['touchAvailable','touchId','keychain','keychainAvailable','historyError','auditError','idleMinutes','watchAvailable','clipboardSeconds']
+      if (['enabled','autoSave','warn'].some(k=>previous.shield?.[k]!==current.shield?.[k])) return current
+      return ['touchAvailable','touchId','keychain','keychainAvailable','historyError','auditError','idleMinutes','watchAvailable','clipboardSeconds','hasLeases']
         .some(key=>previous[key]!==current[key]) ? current : previous
     }
     async function readCurrentField(api,entry,item,isCurrent,onStale) {
@@ -584,7 +618,7 @@ window.__ModuleLoader__.load({
         setup:'Set up Touch ID', step:'Step 1 of 2. Unlock with your master password. Then confirm Touch ID on this Mac.',
         next:'Unlock and continue', last:'Step 2 of 2. Switch on Touch ID and follow the macOS prompt.',
         idle:'Auto-lock', minutes:'min', off:'off', on:'on', after:'Lock after inactivity',
-        change:'Change master password', current:'Current master password', nextPassword:'New master password', repeat:'Confirm new password',
+        change:'Change master password', current:'Current password', nextPassword:'New password', repeat:'Confirm new password',
         hint:'Use at least 8 characters. Keep your old password for earlier backups.', same:'Choose a password different from your current one.',
         updated:'Master password changed.', failed:'Could not confirm the change. Check the current password and try again.',
         idleFailed:'Could not confirm the auto-lock interval. Check the setting and try again.'
@@ -592,11 +626,11 @@ window.__ModuleLoader__.load({
       ru:{
         setup:'Настройка Touch ID', step:'Шаг 1 из 2. Войдите по мастер-паролю, затем подтвердите настройку Touch ID на этом Mac.',
         next:'Войти и продолжить', last:'Шаг 2 из 2. Включите Touch ID и следуйте подсказкам macOS.',
-        idle:'Автоблокировка', minutes:'мин', off:'выкл.', on:'вкл.', after:'Блокировать при бездействии через',
-        change:'Сменить мастер-пароль', current:'Текущий мастер-пароль', nextPassword:'Новый мастер-пароль', repeat:'Повторите новый пароль',
-        hint:'Минимум 8 символов. Для старых резервных копий сохраните прежний пароль.', same:'Новый пароль должен отличаться от текущего.',
-        updated:'Мастер-пароль изменён.', failed:'Не удалось подтвердить смену пароля. Проверьте текущий пароль и повторите попытку.',
-        idleFailed:'Не удалось подтвердить интервал автоблокировки. Проверьте настройку и повторите попытку.'
+        idle:'Автоблокировка', minutes:'мин', off:'выкл.', on:'вкл.', after:'Блокировка при бездействии',
+        change:'Сменить мастер-пароль', current:'Текущий пароль', nextPassword:'Новый пароль', repeat:'Повторите пароль',
+        hint:'От 8 символов. Для старых копий нужен прежний пароль.', same:'Новый пароль совпадает с текущим.',
+        updated:'Мастер-пароль изменён.', failed:'Не удалось сменить пароль. Проверьте текущий пароль.',
+        idleFailed:'Не удалось сохранить интервал блокировки.'
       },
     }
     function settingsLocale(t) { return t.locale().toLowerCase().startsWith('ru') ? settingsText.ru : settingsText.en }
@@ -1004,7 +1038,9 @@ window.__ModuleLoader__.load({
             h('div', { className:'hv_bar' },
               button(t(expandedHere ? 'less':'details'),toggle,'small',{'aria-expanded':expandedHere}),
               canAdd && button(t('edit'),() => { closeEditor(); setDraft({ ...entry, values:{} }) },'small'),
-              canAdd && button(t('remove'),() => { closeEditor(); setDeleting(entry.id) },'small danger'))),
+              entry.linked ? h('span',{className:'hv_meta'},'DSH · ',t.locale().toLowerCase().startsWith('ru')?'Привязано':'Linked') : canAdd && button(t('remove'),() => { closeEditor(); setDeleting(entry.id) },'small danger'))),
+          expandedHere && status.format===2 && ['api-key','api-url-key'].includes(entry.template) && h('div',{className:'hv_bar'},
+            h(McpConnect,{api,t,id:entry.id,onChanged:refresh}),h(CredentialControl,{api,t,id:entry.id,onChanged:refresh})),
           deleting === entry.id && h('div', { className:'hv_value', role:'alert' },
             h('strong', {className:'hv_fill'},t('removeConfirm')),
             button(t('remove'),() => run('remove',async () => {
@@ -1045,6 +1081,9 @@ window.__ModuleLoader__.load({
         errorBox(error), notice && h('div',{ className:'hv_notice',role:'status' },notice),
         status?.auditError && errorBox(t('auditError')),
         status?.historyError && errorBox(t('historyError')),
+        !open && status?.hasLeases && h('div',{className:'hv_bar'},
+          h('span',{className:'hv_meta'},t.locale().toLowerCase().startsWith('ru')?'Vault закрыт. Разрешённые сервисы ещё имеют доступ.':'Vault locked. Linked services still have access.'),
+          button(t.locale().toLowerCase().startsWith('ru')?'Завершить доступ':'End access',()=>run('lock',async()=>{await api.lock();await refresh()}))),
         !status && (error ? button(t('retry'),() => run('refresh',refresh)) : h('p',{className:'hv_note'},t('loading'))),
         status?.state === 'corrupt' ? errorBox(t('unavailable')) : status && !open && !draft && auth(),
         draft && canAdd && editor(),
@@ -1061,6 +1100,7 @@ window.__ModuleLoader__.load({
 
     function SecurityPanel({api,t,status,refresh,run,busy,touch,setupTouch,setSetupTouch}) {
       const labels=settingsLocale(t)
+      const monitoring=recoveryLabels[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
       const editable=status.unlocked && status.format===2
       const [expanded,setExpanded]=React.useState(setupTouch)
       const [changing,setChanging]=React.useState(false)
@@ -1167,6 +1207,7 @@ window.__ModuleLoader__.load({
           type:'button',className:'hv_btn',disabled:pending,onClick:()=>{if (!legacy) resetSettings();void change(action)},
         },t(busy==='security'?'working':legacy?'migrate':action==='unlock'?'keyOpen':action==='disable'?'keyOff':'keyOn'))),
         editable && h('div',{className:'hv_block'},
+          h('p',{className:'hv_note'},status.watchAvailable?monitoring.watch:monitoring.noWatch),
           h('div',{className:'hv_line'},
             h('label',{className:'hv_bar'},labels.after,
               h('select',{className:'hv_input hv_idle',value:idle??'',disabled:pending || changing,onChange:event=>updateIdle(Number(event.target.value))},
@@ -1183,23 +1224,25 @@ window.__ModuleLoader__.load({
               h('button',{type:'submit',className:'hv_btn primary',disabled:pending || !current || !password || !again},t(busy==='password'?'working':'save')),
               h('button',{type:'button',className:'hv_btn',disabled:pending,onClick:resetSettings},t('cancel'))))),
         errorBox(error),message && h('div',{className:'hv_notice',role:'status'},message),
+        editable && !changing && h(ShieldSettings,{api,t,status,refresh,run,busy}),
         editable && !changing && h(RecoveryPanel,{key:status.vaultId,api,t,status,refresh,run,busy})))
     }
 
     const recoveryLabels={
       ru:{
-        watch:'При блокировке Mac и переходе в сон Vault блокируется автоматически.',
-        noWatch:'Отслеживание блокировки экрана и сна недоступно. Блокируйте Vault вручную.',
-        clipboard:'Очищать буфер после копирования',off:'Не очищать',seconds:'с',
-        clipboardNote:'Очистка не гарантирована: оставьте окно DSH открытым и разрешите доступ к буферу. История менеджеров буфера не очищается.',
+        watch:'Vault отслеживает сон и блокировку Mac. Перед уходом заблокируйте Vault вручную.',
+        noWatch:'Сон и блокировка экрана не отслеживаются. Блокируйте Vault вручную.',
+        clipboard:'Очистка буфера обмена',off:'Не очищать',seconds:'с',
+        clipboardNote:'Нужны открытое окно DSH и доступ к буферу. История копирования не очищается.',
         changed:'Настройка буфера сохранена.',changeError:'Не удалось сохранить настройку буфера.',
-        backup:'Резервная копия',download:'Скачать зашифрованную копию',choose:'Импорт из копии',
-        hint:'Для импорта нужен открытый Vault и мастер-пароль на момент создания копии. Touch ID и история в копию не входят.',
+        backup:'Резервные копии',download:'Скачать копию',choose:'Импортировать',
+        hint:'Копия зашифрована мастер-паролем. Без Touch ID и истории.',
+        importHint:'Введите мастер-пароль, действовавший при создании копии.',
         downloadError:'Не удалось подготовить копию. Проверьте, что Vault открыт.',
         file:'Файл .hvbackup (до 12 МиБ)',fileError:'Выберите непустой файл .hvbackup размером до 12 МиБ.',
         password:'Мастер-пароль резервной копии',verify:'Проверить копию',verifyError:'Не удалось проверить копию. Проверьте файл и пароль.',
-        verified:'Копия проверена. Записей:',confirm:'Импортировать как новые записи',
-        warn:'Существующие записи не изменятся. Возможны дубликаты. Подтвердите импорт в течение 60 секунд.',
+        verified:'Копия проверена. Записей:',confirm:'Добавить записи',
+        warn:'Без перезаписи. Возможны дубликаты. На подтверждение — 60 секунд.',
         expired:'Срок подтверждения истёк. Проверьте копию повторно.',done:'Добавлено записей:',
         importError:'Импорт не подтверждён. Проверьте список записей перед повторной попыткой.',
         activity:'Журнал действий',refresh:'Обновить',empty:'В журнале пока нет записей.',activityError:'Не удалось загрузить журнал.',
@@ -1209,17 +1252,18 @@ window.__ModuleLoader__.load({
           'lock-mode':'Смена режима защиты','write-attempt':'Попытка записи',backup:'Резервная копия',restore:'Восстановление из копии',import:'Импорт',copy:'Копирование'},
       },
       en:{
-        watch:'Vault locks automatically when this Mac sleeps or its screen locks.',
+        watch:'Mac sleep and screen lock monitoring is active. Lock Vault before leaving.',
         noWatch:'Screen lock and sleep detection unavailable. Lock Vault manually.',
-        clipboard:'Clear clipboard after copying',off:'Never',seconds:'s',
-        clipboardNote:'Clearing is best effort. Keep the DSH window open and allow clipboard access. Clipboard manager history is not erased.',
+        clipboard:'Clear clipboard',off:'Never',seconds:'s',
+        clipboardNote:'Requires an open DSH window and clipboard access. Clipboard history remains.',
         changed:'Clipboard setting saved.',changeError:'Could not save the clipboard setting.',
-        backup:'Backup',download:'Download encrypted backup',choose:'Import from backup',
-        hint:'Import requires an unlocked vault and the master password used when the backup was created. Touch ID and history are excluded.',
+        backup:'Backups',download:'Download backup',choose:'Import',
+        hint:'Encrypted with your master password. Excludes Touch ID and history.',
+        importHint:'Enter the master password used when you created this backup.',
         downloadError:'Could not prepare the backup. Check that the vault is unlocked.',
         file:'.hvbackup file (up to 12 MiB)',fileError:'Choose a nonempty .hvbackup file no larger than 12 MiB.',
         password:'Backup master password',verify:'Verify backup',verifyError:'Could not verify the backup. Check the file and password.',
-        verified:'Backup verified. Entries:',confirm:'Import as new entries',
+        verified:'Backup verified. Entries:',confirm:'Add entries',
         warn:'Existing entries will not change. Duplicates are possible. Confirm within 60 seconds.',
         expired:'Confirmation expired. Verify the backup again.',done:'Entries added:',
         importError:'Import not confirmed. Check the entry list before trying again.',
@@ -1336,13 +1380,12 @@ window.__ModuleLoader__.load({
       const button=(label,onClick,options={})=>h('button',{type:'button',className:'hv_btn',disabled:pending,onClick,...options},label)
       return h(React.Fragment,null,
         h('div',{className:'hv_block'},
-          h('p',{className:'hv_note'},status.watchAvailable?l.watch:l.noWatch),
           h('label',{className:'hv_bar'},l.clipboard,
             h('select',{className:'hv_input hv_idle',value:status.clipboardSeconds??0,disabled:pending || importing,
               onChange:event=>updateClipboard(Number(event.target.value))},
               intervals.map(seconds=>h('option',{key:seconds,value:seconds},seconds?`${seconds} ${l.seconds}`:l.off)))),
-          h('p',{className:'hv_note'},l.clipboardNote)),
-        h('div',{className:'hv_block'},h('strong',null,l.backup),h('p',{className:'hv_note'},l.hint),
+          status.clipboardSeconds>0 && h('p',{className:'hv_note'},l.clipboardNote)),
+        h('div',{className:'hv_block'},h('strong',null,l.backup),!preview && h('p',{className:'hv_note'},importing?l.importHint:l.hint),
           !importing && h('div',{className:'hv_bar'},button(busy==='backup'?t('working'):l.download,download),button(l.choose,()=>resetImport(true))),
           importing && !preview && h('form',{className:'hv_block',autoComplete:'off',onSubmit:verify},
             h('label',{className:'hv_field'},l.file,h('input',{type:'file',accept:'.hvbackup',className:'hv_input',disabled:pending,onChange:chooseFile})),
@@ -1476,27 +1519,24 @@ window.__ModuleLoader__.load({
 
     // Keep titles and revisions local to the open picker. Never fetch values or
     // retain the selected title in a receipt, the chat log or the form draft.
-    function RequestPicker({api,t,id,sessionId,expiresAt,disabled,onSelect}) {
+    function RequestPicker({api,t,id,sessionId,expiresAt,disabled,onSelect,onCancel}) {
       const text = cardText(t)
       const [view,setView] = React.useState({mode:'loading'})
       const [choice,setChoice] = React.useState('')
       const version = React.useRef(0)
-      const touching = React.useRef(false)
+      const lockedMode = React.useRef(false)
+      React.useLayoutEffect(()=>{lockedMode.current=view.mode==='locked'},[view.mode])
       function reset(mode) {
         ++version.current
         setChoice('')
         setView({mode})
       }
-      async function load(unlock=false) {
-        if (touching.current || Date.now() >= expiresAt) return
-        reset(unlock?'touch':'loading')
+      async function load() {
+        if (Date.now() >= expiresAt) return
+        reset('loading')
         const current = version.current
         const valid = () => current===version.current && Date.now()<expiresAt && !document.hidden && document.hasFocus()
         try {
-          if (unlock) {
-            touching.current=true
-            await api.touchAccess('unlock')
-          }
           if (!valid()) return
           const status = await api.status()
           if (!valid()) return
@@ -1506,16 +1546,15 @@ window.__ModuleLoader__.load({
           if (!Array.isArray(entries)) throw Error()
           setView({mode:'ready',entries:entries.map(({id,title,revision})=>({id,title,revision}))})
         } catch {
-          if (valid()) setView({mode:'error',touchFailed:unlock})
+          if (valid()) setView({mode:'error'})
         } finally {
-          if (unlock) touching.current=false
           if (current===version.current && !valid()) reset('hidden')
         }
       }
       React.useEffect(()=>{
         void load()
-        const hide = () => { if (!touching.current) reset('hidden') }
-        const focus = () => { if (!document.hidden) void load() }
+        const hide = () => { if (!lockedMode.current) reset('hidden') }
+        const focus = () => { if (!document.hidden && !lockedMode.current) void load() }
         const visibility = () => document.hidden ? hide() : focus()
         window.addEventListener('blur',hide)
         window.addEventListener('focus',focus)
@@ -1544,7 +1583,8 @@ window.__ModuleLoader__.load({
         timer=setTimeout(check,1000)
         return ()=>{live=false;clearTimeout(timer)}
       },[api,view])
-      if (view.mode==='loading' || view.mode==='touch') return h('div',{role:'status'},t(view.mode==='touch'?'touchWait':'loading'))
+      if (view.mode==='locked') return h(InlineUnlock,{api,t,onUnlocked:()=>void load(),onCancel})
+      if (view.mode==='loading') return h('div',{role:'status'},t('loading'))
       const selected=view.entries?.find(entry=>entry.id===choice)
       return h('div',{className:'hv_block'},
         view.entries?.length ? h(React.Fragment,null,
@@ -1556,7 +1596,6 @@ window.__ModuleLoader__.load({
         : h('p',{className:'hv_note',role:'status'},view.mode==='ready'?text.empty:view.mode==='error'?
           (view.touchFailed?text.touchError:text.loadingError):view.mode==='locked'?text.unlock:text.label),
         h('div',{className:'hv_bar'},
-          view.touch && h('button',{type:'button',className:'hv_btn hv_touch primary',disabled,onClick:()=>void load(true)},fingerprint(),t('touchOpen')),
           Boolean(view.entries?.length) && h('button',{type:'button',className:'hv_btn primary',disabled:disabled || !selected,
             onClick:()=>{if (selected && Date.now()<expiresAt) onSelect(selected)}},text.choose),
           h('button',{type:'button',className:'hv_btn',disabled,onClick:()=>void load()},text.refresh)))
@@ -1665,7 +1704,7 @@ window.__ModuleLoader__.load({
         blocked ? h('div', { className: 'hv_bar', role: 'status' }, t(blocked),
           blocked==='setupFirst' && h('button',{type:'button',className:'hv_btn primary',disabled,onClick:()=>setSetup(true)},intro(t).title),retry)
         : choosing ? (busy==='selectRequest' ? h('div',{role:'status'},t('working')) : h(RequestPicker,{
-          api,t,id,sessionId,expiresAt:request.expiresAt,disabled,onSelect:entry=>void run('selectRequest',entry)}))
+          api,t,id,sessionId,expiresAt:request.expiresAt,disabled,onCancel:()=>setPicking(false),onSelect:entry=>void run('selectRequest',entry)}))
         : h('div', { className: 'hv_form' }, request.fields.map((item) => {
           const sensitive = item.sensitive !== false
           const props = {
@@ -1692,6 +1731,1049 @@ window.__ModuleLoader__.load({
           onClick: () => run('dismissRequest') }, t('dismiss'))))
     }
 
+    // SHIELD_SOURCE_START
+    // Pure client fragment. Unknown or partially understood credentials must never
+    // yield a partially redacted message. Offsets refer to the original UTF-16 text.
+    function scanShield(text,requestHint='') {
+      if (typeof text!=='string') return null
+      const ambiguous={ambiguous:true}
+      if (text.length>131072) return ambiguous
+      if (!text.trim()) return null
+      const ref=/^\[vault:sec_[0-9a-f]{24}\]$/
+      const placeholder=/^(?:\$\{[A-Za-z_][\w.-]*\}|\$[A-Za-z_][\w]*|<(?:(?:your[-_])?(?:api[-_]?key|token|password|secret))>|YOUR_(?:API_)?(?:KEY|TOKEN|PASSWORD|SECRET)(?:_HERE)?|\*{3,}|•{3,}|REDACTED)$/i
+      const known=/(?:sk-(?:ant-|proj-)?[a-zA-Z0-9_-]{16,}|gh[pousr]_[a-zA-Z0-9]{16,}|github_pat_[a-zA-Z0-9_]{16,}|glpat-[a-zA-Z0-9_-]{16,}|npm_[a-zA-Z0-9]{16,}|xox[baprs]-[a-zA-Z0-9-]{16,}|AIza[a-zA-Z0-9_-]{30,}|eyJ[a-zA-Z0-9_-]{6,512}\.[a-zA-Z0-9_-]{6,}\.[a-zA-Z0-9_-]{6,})/
+      const risky=/(?:-----BEGIN [A-Z0-9 ]{0,32}PRIVATE KEY-----|\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|\bBearer\s+\S|\bBasic\s+[A-Za-z0-9+/]{8,}|(?:api[_-]?key|token|password|passwd|secret|private[_-]?key|authorization|cookie|credential|signature|pwd)["']?\s*[:=]\s*\S|:\/\/[^\s"'<>/]*@|[?&](?:key|auth|code|sig|access|client_id)=|\d{7,12}:[A-Za-z0-9_-]{30,})/i
+      const unsafe=s=>known.test(s) || risky.test(s)
+      const fail=()=>{throw new Error('Unsupported credential syntax')}
+      const items=[],ranges=[],residual=[]
+      const brands={notion:'Notion',figma:'Figma',github:'GitHub',githubcopilot:'GitHub',gitlab:'GitLab',slack:'Slack',openai:'OpenAI',anthropic:'Anthropic',npm:'npm',linear:'Linear',google:'Google',hapy:'Hapy',telegram:'Telegram',hilight:'Hilight',deepseek:'DeepSeek',jira:'Jira',supabase:'Supabase',cloudflare:'Cloudflare'}
+      // Titles may be visible to the agent. Only use a short hostname label,
+      // a known brand or a known issuer. Never interpolate arbitrary prose.
+      function service(origin,server) {
+        const labels=(origin||'').slice(8).split(':')[0].split('.').slice(0,-1)
+        const generic=/^(?:api\d*|mcp|http|www\d*|gateway|server|app|auth|oauth|proxy|tools|prod|dev|staging|test|demo|example|internal|local|com|co|net|org|v\d+)$/
+        for (const part of labels) {
+          const label=part.replace(/^(?:mcp|api)-/,'').replace(/-(?:mcp|api)$/,'')
+          if (generic.test(label) || !/^[a-z]{2,20}$/.test(label) || /^[a-f]{12,}$/.test(label)) continue
+          return Object.hasOwn(brands,label)?brands[label]:label[0].toUpperCase()+label.slice(1)
+        }
+        const alias=(server||'').toLowerCase().replace(/^mcp[-_.]/,'').replace(/[-_.]mcp$/,'')
+        if(Object.hasOwn(brands,alias))return brands[alias]
+        return ''
+      }
+      function hintedService(s) {
+        const names=new Set()
+        for(const match of s.slice(-512).toLowerCase().matchAll(/(?:^|[\s:«"'(])([a-z]{2,24})(?=$|[\s:.,»"')])/g)) {
+          if(Object.hasOwn(brands,match[1]))names.add(brands[match[1]])
+        }
+        return names.size===1?[...names][0]:''
+      }
+      const hint=hintedService(requestHint+' '+text.slice(0,512).split(/[\[{\n]/,1)[0])
+      function brand(name,value) {
+        const lower=name.toLowerCase().split(/[-_.]/,1)[0]
+        if (Object.hasOwn(brands,lower)) return brands[lower]
+        if (/^(?:gh[pousr]_|github_pat_)/.test(value)) return 'GitHub'
+        if (/^glpat-/.test(value)) return 'GitLab'
+        if (/^npm_/.test(value)) return 'npm'
+        if (/^sk-ant-/.test(value)) return 'Anthropic'
+        if (/^sk-proj-/.test(value)) return 'OpenAI'
+        if (/^xox[baprs]-/.test(value)) return 'Slack'
+        if (/^AIza/.test(value)) return 'Google'
+        return ''
+      }
+      function kindOf(name) {
+        const key=name.replace(/([a-z])([A-Z])/g,'$1_$2').toLowerCase().replace(/-/g,'_')
+        if (key==='authorization' || key==='proxy_authorization') return 'authorization'
+        if (/(?:^|_)(?:password|passwd|pwd|passphrase)$/.test(key)) return 'password'
+        if (/(?:^|_)(?:secret|secret_access_key|secret_key)$/.test(key)) return 'secret'
+        if (/(?:^|_)(?:api_?key|token|access_?token|refresh_?token|auth_?token)$/.test(key)) return 'token'
+        if (/(?:^|_)(?:private_?key|cookie|credentials?|auth|signature|pass)$/.test(key) || /_key$/.test(key)) return 'unsupported'
+        return ''
+      }
+      const opaque=s=>known.test(s) || /^[a-f0-9]{12,}$/i.test(s) || /[a-z]{19,}/i.test(s) ||
+        (s.length>=12 && /\d/.test(s) && /[a-z]/i.test(s))
+      function httpsOrigin(url) {
+        if (url===undefined) return ''
+        if (typeof url!=='string' || url.length>2048 || unsafe(url)) fail()
+        if (url.slice(8).split('/').slice(1).some(s=>opaque(s)||/^(?:token|secret|password|api[-_]?key|bearer)$/i.test(s))) fail()
+        const m=/^https:\/\/([a-z0-9.-]+)(?::([1-9][0-9]{0,4}))?(?:\/[a-z0-9._~-]{0,24})*$/i.exec(url)
+        if (!m || m[1].length>253 || Number(m[2])>65535 || /(?:^|\/)\.{1,2}(?:\/|$)/.test(url) ||
+            m[1].split('.').some(s=>!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(s))) fail()
+        return 'https://'+m[1].toLowerCase()+(m[2] && m[2]!=='443'?':'+m[2]:'')
+      }
+      // A suggestion is presentation data, not permission to connect. Only the
+      // exact server object owning a single recognized HTTP header may supply it.
+      function suggestServer(node,ctx,first) {
+        if (!ctx.origin || ranges.length!==first+1 || ['env','command','args','mcpServers'].some(k=>Object.hasOwn(node,k)) ||
+            (node.url!==undefined && node.serverUrl!==undefined) ||
+            [node.type,node.transport].some(v=>v!==undefined && !['http','streamable-http','streamableHttp'].includes(v))) return
+        const headers=node.headers
+        if (!headers || typeof headers!=='object' || Array.isArray(headers)) return
+        const entries=Object.entries(headers).filter(([key])=>!['accept','content-type'].includes(key.toLowerCase()))
+        if (entries.length!==1) return
+        const [key,raw]=entries[0],range=ranges[first],item=items[range.index]
+        const auth=key.toLowerCase()==='authorization'?'bearer':key.toLowerCase()==='x-api-key'?'x-api-key':null
+        if (!auth || item.allowedOrigin!==ctx.origin || item.template!=='api-key' || raw!==range.prefix+item.value ||
+            (auth==='bearer'?!/^bearer[ \t]+$/i.test(range.prefix):!!range.prefix)) return
+        const url=node.url??node.serverUrl
+        const path=url.slice(8).replace(/^[^/]*/,'')||'/'
+        // Never suggest opaque path tokens or token-like server aliases. Preserve
+        // the path literally: lowercasing or decoding it changes the recipient.
+        if (path.includes('//')) return
+        const labels=ctx.origin.slice(8).split(':')[0].split('.')
+        if (labels.length<2 || !/^[a-z]{2,}$/.test(labels.at(-1)) || labels.some(opaque)) return
+        const alias=ctx.name.trim().toLowerCase().replace(/[ ._-]+/g,'-')
+        const fallback=labels.slice(0,-1).find(s=>!['mcp','api','www','gateway','proxy'].includes(s))
+        const name=[alias,fallback].find(s=>s && /^[a-z][a-z0-9-]{0,31}$/.test(s) && !opaque(s) && !s.endsWith('-'))
+        if (name) range.suggestion={name,endpoint:ctx.origin+path,auth}
+      }
+      function add(value,kind,name,start,end,prefix='',context={}) {
+        if (kind==='authorization') {
+          const m=/^(Bearer[ \t]+)(\S+)$/i.exec(value)
+          if (!m) fail()
+          prefix+=m[1]; value=m[2];kind='token'
+        }
+        if (ref.test(value) || placeholder.test(value)) return
+        if (!value || kind==='unsupported' || value.length>8192 || /[\p{C}]|\[vault:|\$\{|:\/\//u.test(value)) fail()
+        const custom=kind==='password' || kind==='secret'
+        if (custom ? value.trim().length<8 : !/^[a-zA-Z0-9._~+\/-]{12,}={0,3}$/.test(value)) fail()
+        const template=custom?'custom':'api-key'
+        const category=context.mcp?'MCP':custom?(kind==='password'?'Passwords':'Secrets'):'API'
+        const vendor=service(context.origin,context.name)||brand(context.name||name,value)||hint
+        const label=kind==='password'?'Password':kind==='secret'?'Secret':'API Token'
+        const isMcp=context.mcp || (!vendor?false:/(?:^|\s)mcp(?:\s|$)/i.test(requestHint))
+        const title=[vendor,isMcp?'MCP':'',isMcp && vendor && !custom?'':label].filter(Boolean).join(' ')
+        const allowedOrigin=custom?'':context.origin||''
+        let index=items.findIndex(i=>i.value===value)
+        if (index!==-1) {
+          if (items[index].allowedOrigin!==allowedOrigin || items[index].template!==template) fail()
+        } else {
+          if (items.length>=8) fail()
+          const n=items.filter(item=>item.title===title || item.title.startsWith(title+' · ')).length
+          index=items.push({title:n?`${title} · ${n+1}`:title,category:isMcp?'MCP':category,allowedOrigin,template,value})-1
+        }
+        ranges.push({start,end,index,prefix})
+      }
+      // Validate JSON once, then walk lexical tokens to retain whitespace, escape
+      // semantics and key order, and reject duplicate keys that JSON.parse hides.
+      function jsonPart(raw,offset) {
+        const doc=JSON.parse(raw)
+        const token=/\s*("(?:[^"\\]|\\.)*"|[{}\[\]:,]|[^\s,\]}:]+)/gy
+        function next() {
+          const match=token.exec(raw)
+          if (!match) fail()
+          return {raw:match[1],start:offset+token.lastIndex-match[1].length,end:offset+token.lastIndex}
+        }
+        function walk(node,name,ctx,depth) {
+          if (depth>48) fail()
+          const t=next(),kind=kindOf(name)
+          if (t.raw==='{' || t.raw==='[') {
+            const first=ranges.length
+            if (kind && kind!=='unsupported' && !ctx.servers) fail()
+            const array=t.raw==='[',seen=new Set()
+            if (array && name.toLowerCase()==='args' && node.some(s=>typeof s==='string' &&
+                /(?:^|\s)--?(?:[\w-]+-)?(?:token|secret|password|passwd|api[-_]?key|authorization|auth|credentials?)(?:[=\s]|$)/i.test(s))) fail()
+            let context=ctx
+            if (!array && name.toLowerCase()==='mcpservers') context={servers:true}
+            else if (!array && (ctx.servers || Object.hasOwn(node,'headers') || Object.hasOwn(node,'env'))) {
+              if (node.url!==undefined && node.serverUrl!==undefined) httpsOrigin(node.serverUrl)
+              context={mcp:true,name:ctx.servers?name:'',origin:httpsOrigin(node.url ?? node.serverUrl)}
+            }
+            if (raw.slice(token.lastIndex).trimStart()[0]===(array?']':'}')) {next();return}
+            for(let i=0;;i++) {
+              const key=array?String(i):JSON.parse(next().raw)
+              if (!array && next().raw!==':') fail()
+              const folded=key.toLowerCase()
+              if (seen.has(folded) || ['__proto__','prototype','constructor'].includes(key) || unsafe(key)) fail()
+              seen.add(folded);residual.push(key)
+              walk(node[key],key,context,depth+1)
+              if (next().raw!==',') break
+            }
+            if (!array && (ctx.servers && depth===2 || depth===0) && context.mcp) suggestServer(node,context,first)
+            return
+          }
+          if (kind && typeof node!=='string') fail()
+          if (typeof node!=='string') return
+          if (kind) add(node,kind,name,t.start+1,t.end-1,'',ctx)
+          else if (unsafe(node) || (name.toLowerCase()==='key' && node.length>=16)) fail()
+          else residual.push(node)
+        }
+        walk(doc,'',{},0)
+      }
+      function linePart(raw,offset) {
+        for (const match of raw.matchAll(/[^\r\n]+/g)) {
+          const line=match[0].trim()
+          if (!line) continue
+          const start=offset+match.index+match[0].indexOf(line)
+          const assignment=/^(?:export[ \t]+)?([\w.-]+)[ \t]*[:=][ \t]*(.*)$/i.exec(line)
+          const name=assignment?.[1]||'',kind=kindOf(name)
+          if (kind) {
+            let value=assignment[2],pos=start+line.length-value.length
+            // Quoted dotenv values are accepted only when no escaping, interpolation
+            // or trailing comment needs interpretation. Preserve the quotes exactly.
+            if (/^["']/.test(value)) {
+              if (value.at(-1)!==value[0] || value.slice(1,-1).includes(value[0]) || value.includes('\\')) fail()
+              value=value.slice(1,-1);pos++
+            } else if (kind!=='authorization' && /[\s#'"\\;]/.test(value)) fail()
+            add(value,kind,name,pos,pos+value.length)
+          } else if (/^Bearer[ \t]/i.test(line)) add(line,'authorization','',start,start+line.length)
+          else if (known.test(line) && known.exec(line)[0]===line) add(line,'token','',start,start+line.length)
+          else if (unsafe(line) || /(?:private[_-]?key|token|secret|password|api[_-]?key|auth)[\w.-]{0,64}[ \t]*[:=]/i.test(line)) fail()
+        }
+      }
+      try {
+        const first=text.search(/[\[{]/),last=Math.max(text.lastIndexOf('}'),text.lastIndexOf(']'))
+        if (first!==-1 && last>first && /^(?:\{\s*"|\[\s*\{)/.test(text.slice(first))) {
+          linePart(text.slice(0,first),0)
+          jsonPart(text.slice(first,last+1),first)
+          linePart(text.slice(last+1),last+1)
+        } else linePart(text,0)
+        if (!items.length) return null
+        const chunks=[]
+        let pos=0
+        for (const {start,end,prefix,index} of ranges) {
+          if (start<pos) fail()
+          chunks.push(text.slice(pos,start)+prefix,index);pos=end
+        }
+        chunks.push(text.slice(pos))
+        // Includes decoded JSON scalar/key copies as well as unchanged raw text.
+        // Refuse the entire paste on a stray copy, even if the primary field is safe.
+        const rest=[...chunks.filter(s=>typeof s==='string'),...residual,...items.flatMap(i=>[i.title,i.category,i.allowedOrigin,i.template])].join('\0')
+        if (items.some(i=>rest.includes(i.value))) fail()
+        const count=items.length
+        const suggestions=items.map((_,index)=>{
+          const occurrences=ranges.filter(r=>r.index===index)
+          if (occurrences.length!==1 || !occurrences[0].suggestion) return null
+          const proposal=occurrences[0].suggestion
+          if (items.some(i=>[proposal.name,proposal.endpoint].some(s=>s.toLowerCase().includes(i.value.toLowerCase())))) return null
+          if (ranges.some(r=>r!==occurrences[0] && r.suggestion &&
+              (r.suggestion.endpoint===proposal.endpoint || r.suggestion.name===proposal.name))) return null
+          return proposal
+        })
+        return {items,suggestions,render(refs) {
+          if (!Array.isArray(refs) || refs.length!==count || Array.from(refs).some(s=>typeof s!=='string' || !ref.test(s))) throw new Error('Invalid Vault references')
+          return chunks.map(x=>typeof x==='number'?refs[x]:x).join('')
+        }}
+      } catch {return ambiguous}
+    }
+    const shieldUiText = {
+      ru: {
+        protect:'Проверять вставленный текст',
+        hint:'Ручной ввод и файлы не проверяются. Shield может пропустить секрет.',
+        off:'Секреты попадут в черновик без замены.',
+        autoSave:'Сохранять автоматически',
+        autoHint:'Даже если Vault закрыт. В чат вставляется ссылка.',
+        confirmHint:'Перед сохранением Shield спросит разрешение.',
+        warn:'Блокировать подозрительные вставки',
+        warnHint:'Если Shield не уверен, вставка остановится.',
+        warnOff:'При сомнении Shield вставит текст без замены.',
+        changed:'Сохранено', settingsError:'Не удалось сохранить настройки Shield.',
+        saved:'Сохранено в Vault', replace:'Новое значение (пусто — оставить текущее)',
+        publicTitle:'Название видно агенту. Не включайте в него секрет.',
+        confirm:'Удалить запись из Vault? Ссылки на неё перестанут работать. Удаление не отзывает ключ на сервере.',
+        locked:'Разблокируйте Vault, чтобы продолжить.',
+        close:'Закрыть', closeHint:'Скрыть карточку, не удаляя запись',
+        usePassword:'Войти по мастер-паролю', unlockTitle:'Разблокировать Hybrid Vault',
+        privateInput:'Пароль вводится только в этом окне и не отправляется в чат.',
+        passwordFailed:'Не удалось войти. Проверьте мастер-пароль.',
+        noDialog:'Откройте вкладку Vault для разблокировки.',
+        lockedAgain:'Vault заблокирован. Введённое значение очищено.',
+        failed:'Не удалось подтвердить действие. Проверьте запись на вкладке Vault.',
+        stale:'Запись изменена или удалена. Откройте актуальную версию на вкладке Vault.',
+        touchFailed:'Touch ID не подтвердил вход. Повторите попытку или введите мастер-пароль.',
+      },
+      en: {
+        protect:'Check pasted text',
+        hint:'Typing and files are not checked. Shield can miss secrets.',
+        off:'Pasted secrets enter the draft unmasked.',
+        autoSave:'Save automatically',
+        autoHint:'Saves even when locked. Chat gets a reference.',
+        confirmHint:'Shield asks before saving.',
+        warn:'Block suspicious pastes',
+        warnHint:'Shield stops the paste if detection is uncertain.',
+        warnOff:'Uncertain matches enter the draft unmasked.',
+        changed:'Saved', settingsError:'Could not save Shield settings.',
+        saved:'Saved in Vault', replace:'New value (leave empty to keep the current value)',
+        publicTitle:'The agent can see the name. Never put a secret in it.',
+        confirm:'Delete this Vault entry? Its references will stop working. This does not revoke the key on the server.',
+        locked:'Unlock Vault to continue.',
+        close:'Close', closeHint:'Hide this card without deleting the entry',
+        usePassword:'Use master password', unlockTitle:'Unlock Hybrid Vault',
+        privateInput:'Enter your password only in this window. It will not be sent to chat.',
+        passwordFailed:'Could not unlock Vault. Check your master password.',
+        noDialog:'Open the Vault tab to unlock.',
+        lockedAgain:'Vault locked. Your unsaved value was cleared.',
+        failed:'Could not confirm this action. Check the entry on the Vault tab.',
+        stale:'Entry changed or deleted. Open the current version on the Vault tab.',
+        touchFailed:'Touch ID did not confirm access. Try again or use your master password.',
+      },
+    }
+    const shieldUiLocale = t => t.locale().toLowerCase().startsWith('ru') ? shieldUiText.ru : shieldUiText.en
+
+    function ShieldSettings({api,t,status,refresh,run,busy}) {
+      const l=shieldUiLocale(t)
+      const [feedback,setFeedback]=React.useState('')
+      const options=status?.shield
+      if (!status?.unlocked || !options) return null
+      function toggle(name) {
+        if (busy || (name!=='enabled' && !options.enabled)) return
+        const next={enabled:!!options.enabled,autoSave:!!options.autoSave,warn:!!options.warn,[name]:!options[name]}
+        void run('shield',async()=>{
+          setFeedback('')
+          try {
+            const result=await api.configureShield(next)
+            if (result?.[name]!==next[name]) throw Error()
+            setFeedback('changed')
+          } catch { setFeedback('settingsError') }
+          finally { await refresh() }
+        })
+      }
+      function control(name,label,note) {
+        return h('div',{key:name},h('button',{
+          type:'button',role:'switch','aria-checked':!!options[name],className:'hv_btn hv_switch',
+          disabled:!!busy || (name!=='enabled' && !options.enabled),onClick:()=>toggle(name),
+        },h('span',{className:'hv_switch_track','aria-hidden':true},null),label),
+        h('p',{className:'hv_note'},note))
+      }
+      return h('section',{className:'hv_block','aria-label':'Vault Shield'},
+        h('strong',null,'Vault Shield'),control('enabled',l.protect,options.enabled?l.hint:l.off),
+        options.enabled && control('autoSave',l.autoSave,options.autoSave?l.autoHint:l.confirmHint),
+        options.enabled && control('warn',l.warn,options.warn?l.warnHint:l.warnOff),
+        feedback==='settingsError'?errorBox(l.settingsError):feedback && h('div',{className:'hv_notice',role:'status'},l.changed))
+    }
+
+    // No password in React state, parent forms, events sent to chat or callbacks.
+    // The password input is only mounted inside the native modal dialog.
+    function InlineUnlock({api,t,onUnlocked,onCancel}) {
+      const l=shieldUiLocale(t)
+      const [touch,setTouch]=React.useState(false)
+      const [modal,setModal]=React.useState(false)
+      const [busy,setBusy]=React.useState('')
+      const [error,setError]=React.useState('')
+      const dialog=React.useRef(null),input=React.useRef(null)
+      const pending=React.useRef(false),live=React.useRef(false),finished=React.useRef(false)
+      const unlocked=React.useRef(onUnlocked)
+      React.useLayoutEffect(()=>{unlocked.current=onUnlocked},[onUnlocked])
+      function clear() { if (input.current) input.current.value='' }
+      function complete(explicit=false) {
+        if (!live.current || finished.current) return
+        finished.current=true;clear();setModal(false);setError('')
+        unlocked.current(explicit)
+      }
+      React.useEffect(()=>{
+        live.current=true
+        let disposed=false, generation=0
+        async function refresh() {
+          if (disposed || pending.current || finished.current || document.hidden) return
+          const current=++generation
+          const state=await api.status().catch(()=>null)
+          if (disposed || current!==generation || pending.current || finished.current) return
+          if (state?.unlocked) return complete()
+          setTouch(Boolean(state?.touchAvailable && state?.touchId))
+        }
+        void refresh()
+        window.addEventListener('focus',refresh)
+        return ()=>{disposed=true;live.current=false;window.removeEventListener('focus',refresh)}
+      },[api])
+      React.useLayoutEffect(()=>{
+        if (!modal) return
+        const node=dialog.current,field=input.current
+        try {node.showModal();field.focus()}
+        catch {clear();setModal(false);setError(l.noDialog);return}
+        function redactPassword(){field.value=''}
+        window.addEventListener('blur',redactPassword)
+        document.addEventListener('visibilitychange',redactPassword)
+        return ()=>{
+          redactPassword()
+          window.removeEventListener('blur',redactPassword)
+          document.removeEventListener('visibilitychange',redactPassword)
+          if (node.open) node.close()
+        }
+      },[modal,l])
+      function dismiss() {
+        if (pending.current) return
+        clear();setError('');setModal(false)
+      }
+      async function unlock(method) {
+        if (pending.current || finished.current) return
+        if (method==='password' && (!dialog.current?.open || !input.current?.value)) {
+          input.current?.focus();return
+        }
+        pending.current=true;setBusy(method);setError('')
+        try {
+          const result=method==='touch'?api.touchAccess('unlock'):api.unlock(input.current.value)
+          clear()
+          const state=await result
+          if (!state?.unlocked) throw Error()
+          complete(true)
+        } catch {
+          clear()
+          if (live.current) setError(method==='touch'?l.touchFailed:l.passwordFailed)
+        } finally {
+          pending.current=false
+          if (live.current) setBusy('')
+        }
+      }
+      function stop(event){event.stopPropagation()}
+      return h('div',{className:'hv_block','aria-busy':!!busy},
+        h('p',{className:'hv_note'},l.locked),!modal && errorBox(error),
+        h('div',{className:'hv_bar'},
+          touch && h('button',{type:'button',className:'hv_btn hv_touch primary',disabled:!!busy,onClick:()=>void unlock('touch')},
+            fingerprint(),t(busy==='touch'?'touchWait':'touchOpen')),
+          h('button',{type:'button',className:touch?'hv_btn':'hv_btn primary',disabled:!!busy,
+            onClick:()=>{setError('');setModal(true)}},l.usePassword),
+          onCancel && h('button',{type:'button',className:'hv_btn',disabled:!!busy,onClick:()=>onCancel()},t('cancel'))),
+        modal && h('dialog',{className:'hv_setup_dialog',ref:dialog,'aria-label':l.unlockTitle,
+          onCancel:e=>{e.preventDefault();e.stopPropagation();dismiss()},onPaste:stop,onInput:stop,onKeyUp:stop,
+          onKeyDown:e=>{
+            e.stopPropagation()
+            if (e.key==='Enter' && e.target===input.current && !e.nativeEvent.isComposing) {
+              e.preventDefault();void unlock('password')
+            }
+          }},h('div',{className:'hv_card'},
+            h('strong',null,l.unlockTitle),h('p',{className:'hv_note'},l.privateInput),
+            h('label',{className:'hv_field'},h('span',{className:'hv_label'},t('masterPassword')),
+              h('input',{ref:input,type:'password',form:'',autoComplete:'off',spellCheck:false,autoCorrect:'off',autoCapitalize:'none',
+                className:'hv_input',disabled:!!busy})),
+            errorBox(error),h('div',{className:'hv_bar'},
+              h('button',{type:'button',className:'hv_btn primary',disabled:!!busy,onClick:()=>void unlock('password')},t(busy?'working':'unlock')),
+              h('button',{type:'button',className:'hv_btn',disabled:!!busy,onClick:dismiss},t('cancel'))))))
+    }
+
+    function ShieldReceipt(props) {
+      const {id,revision}=props.entry
+      return h(ShieldReceiptBody,{...props,key:`${id}:${revision}`})
+    }
+    function ShieldReceiptBody({api,t,entry,onChange,onRemove,onClose}) {
+      const l=shieldUiLocale(t)
+      const [mode,setMode]=React.useState('')
+      const [locked,setLocked]=React.useState(null)
+      const [title,setTitle]=React.useState(entry.title)
+      const [value,setValue]=React.useState('')
+      const [error,setError]=React.useState('')
+      const [busy,setBusy]=React.useState('')
+      const pending=React.useRef(false)
+      const live=React.useRef(false)
+      React.useEffect(()=>{
+        live.current=true
+        const clear=()=>setValue('')
+        window.addEventListener('blur',clear)
+        document.addEventListener('visibilitychange',clear)
+        return ()=>{
+          live.current=false
+          window.removeEventListener('blur',clear)
+          document.removeEventListener('visibilitychange',clear)
+        }
+      },[])
+      function close() {
+        setMode('');setLocked(null);setTitle(entry.title);setValue('');setError('')
+      }
+      function requireAccess() {
+        setValue('');setTitle(entry.title)
+        setLocked(true)
+      }
+      async function credentialChanged() {
+        if (!live.current || pending.current) return
+        pending.current=true;setBusy('refresh');setError('')
+        try {
+          const {entries}=await api.list()
+          if (!live.current) return
+          const updated=entries.find(item=>item.id===entry.id)
+          if (!updated || !Number.isSafeInteger(updated.revision) || updated.revision<entry.revision) return setError(l.stale)
+          onChange({id:entry.id,title:updated.title,mask:entry.mask,revision:updated.revision})
+        } catch { if(live.current)setError(l.failed) }
+        finally {pending.current=false;if(live.current)setBusy('')}
+      }
+      // Check again at commit time. No edit or delete is replayed after an unlock.
+      React.useEffect(()=>{
+        if (!mode || locked || busy) return
+        let cancelled=false,timer
+        async function check() {
+          const state=await api.status().catch(()=>null)
+          if (cancelled || pending.current) return
+          if (!state?.unlocked) {requireAccess();setError(l.lockedAgain)}
+          else timer=setTimeout(check,1000)
+        }
+        timer=setTimeout(check,1000)
+        return ()=>{cancelled=true;clearTimeout(timer)}
+      },[api,mode,locked,busy,l])
+      async function act(action) {
+        if (pending.current) return
+        pending.current=true;setBusy(action);setError('')
+        if (action==='save') setValue('')
+        try {
+          if (action==='edit' || action==='delete') setMode(action)
+          const state=await api.status()
+          if (!live.current) return
+          if (!state?.unlocked) {requireAccess();return}
+          setLocked(null)
+          if (action==='save' && mode==='edit') {
+            const updated=await api.editShield({id:entry.id,revision:entry.revision,title:title.trim(),value})
+            if (updated?.id!==entry.id || !Number.isSafeInteger(updated.revision) ||
+                typeof updated.title!=='string' || typeof updated.mask!=='string') throw Error()
+            if (live.current) {
+              close()
+              onChange({id:updated.id,title:updated.title,mask:updated.mask,revision:updated.revision})
+            }
+          } else if (action==='confirm' && mode==='delete') {
+            await api.remove(entry.id,entry.revision)
+            if (live.current) {close();onRemove()}
+          }
+        } catch (failure) {
+          if (!live.current) return
+          const reason=`${failure?.code} ${failure?.message}`
+          if (/DSH_LINKED|Revoke DSH/i.test(reason)) {close();setError(t.locale().toLowerCase().startsWith('ru')?'Сначала отзовите доступ DSH.':'Revoke DSH access first.')}
+          else if (/STALE_ENTRY|NOT_FOUND|not found|record has changed/i.test(reason)) {close();setError(l.stale)}
+          else if (/VAULT_LOCKED|vault is locked/i.test(reason)) {requireAccess();setError(l.lockedAgain)}
+          else {close();setError(l.failed)}
+        } finally {pending.current=false;if(live.current)setBusy('')}
+      }
+      function button(label,action,style='',disabled=false) {
+        return h('button',{type:'button',className:`hv_btn ${style}`,disabled:!!busy || disabled,
+          onClick:()=>action==='cancel'?close():void act(action)},label)
+      }
+      const cancel=button(t('cancel'),'cancel')
+      const checking=busy==='edit' || busy==='delete'
+      const changed=title.trim()!==entry.title || !!value
+      return h('section',{className:'hv_receipt','aria-busy':!!busy},
+        h('strong',{title:entry.title},entry.title),h('code',null,entry.mask),
+        h('span',{className:'hv_notice',role:'status'},'✓ ',l.saved),
+        !mode && h('div',{className:'hv_bar'},
+          entry.template==='api-key' && h(McpConnect,{api,t,id:entry.id,suggestion:entry.suggestion,onChanged:credentialChanged}),
+          entry.template==='api-key' && !entry.suggestion && h(CredentialControl,{api,t,id:entry.id,onChanged:credentialChanged}),
+          button(t('edit'),'edit','small'),button(t('remove'),'delete','small danger'),
+          onClose && h('button',{type:'button',className:'hv_btn small',disabled:!!busy,title:l.closeHint,onClick:()=>onClose()},l.close)),
+        error && h('div',{className:'hv_hint'},errorBox(error)),
+        mode && h('div',{className:'hv_hint hv_block',onKeyDown:e=>{
+          e.stopPropagation()
+          if (!busy && e.key==='Escape') {e.preventDefault();close()}
+        },onPaste:e=>e.stopPropagation()},
+          checking?h('div',{role:'status'},t('working')):locked?h(InlineUnlock,{api,t,onUnlocked:()=>{setLocked(null);setError('')},onCancel:close})
+          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},l.confirm),
+            h('div',{className:'hv_bar'},button(t('remove'),'confirm','danger'),cancel))
+          :h('form',{className:'hv_form',autoComplete:'off',onSubmit:e=>{
+            e.preventDefault();e.stopPropagation()
+            if (title.trim() && changed && (!value || value.trim())) void act('save')
+          }},field(t('fieldTitle'),title,setTitle,{maxLength:120,required:true,disabled:!!busy}),
+            h('p',{className:'hv_note'},l.publicTitle),
+            field(l.replace,value,setValue,{sensitive:true,disabled:!!busy,maxLength:65536}),
+            h('div',{className:'hv_bar'},h('button',{type:'submit',className:'hv_btn primary',
+              disabled:!!busy || !title.trim() || !changed || (!!value && !value.trim())},t(busy?'working':'save')),cancel))))
+    }
+    const credentialText={
+      ru:{
+        open:'Доступ DSH',close:'Закрыть',refresh:'Обновить',service:'Сервис',mode:'Режим доступа',
+        states:{vault:'Только в Vault',linked:'Привязано',missing:'Ссылка в DSH отсутствует',conflict:'Ссылка не совпадает. Можно отозвать локальный доступ.'},
+        active:'Доступ активен',inactive:'Доступ не активен',
+        session:'После автоблокировки доступ сохраняется до 8 часов с момента входа. Ручная блокировка завершает сеанс.',
+        unlocked:'Для использования ключа Vault должен быть открыт.',
+        empty:'Нужен разрешённый сервис с адресом, привязанным к этой записи.',ineligible:'Запись не подходит для новой привязки.',
+        reference:'Сервис будет получать этот ключ для всех операций во всех чатах, включая изменения, без повторных вопросов Vault. Доступ действует до отзыва. В DSH — только ссылка.',
+        link:'Подключить',restore:'Восстановить ссылку',update:'Подключить без повторных запросов',remove:'Отозвать доступ',
+        confirm:'Разрешить доступ',revoke:'Подтвердить отзыв',removal:'Отключить сервис от этой записи? Ключ останется в Vault и на сервере.',
+        failed:'Не удалось проверить результат. Обновите статус.',updated:'Привязка сохранена.',removed:'Доступ отозван.'
+      },
+      en:{
+        open:'DSH access',close:'Close',refresh:'Refresh',service:'Service',mode:'Access mode',
+        states:{vault:'Vault only',linked:'Linked',missing:'DSH reference missing',conflict:'Reference mismatch. You can revoke local access.'},
+        active:'Access active',inactive:'Access inactive',
+        session:'Access survives idle lock for up to 8 hours after sign-in. Manual lock ends the session.',
+        unlocked:'Vault must be unlocked to use the key.',
+        empty:'Choose an allowed service and bind its address to this record.',ineligible:'This record is not eligible for a new link.',
+        reference:'Until revoked, the service receives this key for all operations in all chats, including changes, without further Vault prompts. DSH stores only a reference.',
+        link:'Connect',restore:'Restore reference',update:'Connect without repeated prompts',remove:'Revoke access',
+        confirm:'Allow access',revoke:'Confirm revocation',removal:'Disconnect this service? The key stays in Vault and on the server.',
+        failed:'Could not verify the result. Refresh the status.',updated:'Link saved.',removed:'Access revoked.'
+      },
+    }
+
+    // Whitelist the owner-only fields displayed here. Never retain credential payloads or render a raw reference.
+    function credentialView(record,id) {
+      if (record?.id!==id || !Number.isSafeInteger(record.revision) || record.revision<1 ||
+          typeof record.title!=='string' || !Array.isArray(record.connections)) throw Error('Invalid status')
+      const seen=new Set()
+      const connections=record.connections.map(({consumer,label,endpoint,state,mode,active,removed})=>{
+        if (typeof consumer!=='string' || !consumer || seen.has(consumer) || typeof label!=='string' || !label ||
+            typeof endpoint!=='string' || !endpoint || !Object.hasOwn(credentialText.en.states,state) ||
+            (state==='linked' && !['trusted','trusted-open','session','unlocked','ask'].includes(mode))) throw Error('Invalid service')
+        seen.add(consumer)
+        return {consumer,label,endpoint,state,removed:!!removed,mode,active:active===true}
+      })
+      return {title:record.title,revision:record.revision,proof:typeof record.proof==='string'?record.proof:'',eligible:record.eligible===true,canLease:record.canLease===true,connections}
+    }
+
+    function CredentialControl(props) {
+      return h(CredentialPanel,{...props,key:props.id})
+    }
+    function CredentialPanel({api,t,id,onChanged}) {
+      const l=credentialText[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const [open,setOpen]=React.useState(false),[locked,setLocked]=React.useState(false)
+      const [view,setView]=React.useState(null),[intent,setIntent]=React.useState('')
+      const [consumer,setConsumer]=React.useState('')
+      const [busy,setBusy]=React.useState(false),[error,setError]=React.useState(''),[notice,setNotice]=React.useState('')
+      const live=React.useRef(false),pending=React.useRef(false),epoch=React.useRef(0)
+      React.useEffect(()=>{live.current=true;return()=>{live.current=false;epoch.current++}},[])
+      function reset() {
+        ++epoch.current;setView(null);setIntent('');setError('');setNotice('');setConsumer('')
+      }
+      function close() {reset();setOpen(false);setLocked(false)}
+      function requireUnlock() {reset();setLocked(true)}
+      function selectService(service) {
+        setConsumer(service?.consumer||'');setIntent('');setNotice('');setError('')
+      }
+      React.useEffect(()=>{
+        if (!open || locked || busy || !view) return
+        let disposed=false,timer
+        const check=async()=>{
+          const current=epoch.current
+          const state=await api.status().catch(()=>null)
+          if (disposed || pending.current || current!==epoch.current) return
+          if (!state?.unlocked) requireUnlock()
+          else timer=setTimeout(check,1000)
+        }
+        timer=setTimeout(check,1000)
+        return ()=>{disposed=true;clearTimeout(timer)}
+      },[api,open,locked,busy,view])
+      const service=view?.connections.find(item=>item.consumer===consumer)
+      const linked=service?.state==='linked',missing=service?.state==='missing'
+      const writable=!!view?.proof && !!service && !service.removed && service.state!=='conflict'
+      const mode=view?.canLease?'trusted':'trusted-open'
+      const canLink=writable && view.eligible && (!linked || !['trusted','trusted-open'].includes(service.mode))
+      const canRemove=!!view?.proof && (linked || missing || service?.state==='conflict')
+      async function load(action='') {
+        if (!live.current || pending.current) return
+        if (action && (intent!==action || !(action==='link'?canLink:action==='remove' && canRemove))) return
+        pending.current=true;setOpen(true);setBusy(true);setLocked(false);reset()
+        const current=epoch.current
+        const valid=()=>live.current && current===epoch.current
+        try {
+          const state=await api.status()
+          if (!valid()) return
+          if (!state?.unlocked) return requireUnlock()
+          const result=action?await api.credentialAction({id,revision:view.revision,proof:view.proof,consumer,action,
+            mode:action==='remove'?service.mode:mode,confirmed:true}):await api.credentialStatus({id})
+          if (!valid()) return
+          const next=credentialView(result,id)
+          const updated=next.connections.find(item=>item.consumer===consumer)
+          setView(next);selectService(updated||next.connections[0])
+          if (action==='link' && updated?.state==='linked' && updated.mode===mode) setNotice(l.updated)
+          else if (action==='remove' && (!updated || updated.state==='vault')) setNotice(l.removed)
+          else if (action) setError(l.failed)
+          if (action) await onChanged?.()
+        } catch (failure) {
+          if (!valid()) return
+          if (/VAULT_LOCKED|vault is locked/i.test(`${failure?.code} ${failure?.message}`)) requireUnlock()
+          else {setView(null);setError(l.failed)}
+        } finally {pending.current=false;if(live.current)setBusy(false)}
+      }
+      const button=(label,click,variant='')=>h('button',{type:'button',className:`hv_btn ${variant}`,disabled:busy,onClick:click},label)
+      function plan(action) {setNotice('');setError('');setIntent(action)}
+      if (!open) return button(l.open,()=>void load(),'small')
+      return h('section',{className:'hv_hint hv_block','aria-label':l.open,'aria-busy':busy,style:{minWidth:0,overflowWrap:'anywhere'}},
+        h('div',{className:'hv_line'},h('strong',null,l.open),button(l.close,close,'small')),
+        busy && h('div',{role:'status'},t('working')),
+        locked && h(InlineUnlock,{api,t,onUnlocked:()=>void load(),onCancel:close}),
+        errorBox(error),notice && h('div',{className:'hv_notice',role:'status'},notice),
+        view && h(React.Fragment,null,
+          h('strong',null,view.title),
+          !service ? h('p',{className:'hv_note'},l.empty) : h(React.Fragment,null,
+            view.connections.length>1 ? h('label',{className:'hv_field'},h('span',{className:'hv_label'},l.service),
+              h('select',{className:'hv_input',value:consumer,disabled:!!intent,onChange:e=>selectService(view.connections.find(item=>item.consumer===e.target.value))},
+                view.connections.map(item=>h('option',{key:item.consumer,value:item.consumer},item.label)))) : h('strong',null,service.label),
+            h('div',{className:'hv_meta',dir:'ltr'},service.endpoint),
+            h('div',{role:'status',className:service.state==='conflict'||missing?'hv_warn':'hv_meta'},
+              l.states[service.state],linked?' · '+(service.active?l.active:l.inactive):''),
+            writable && intent!=='remove' && view.eligible && h('p',{className:'hv_note'},view.canLease && (canLink || service.mode==='trusted')?l.session:l.unlocked),
+            !view.eligible && h('p',{className:'hv_note'},l.ineligible),
+            intent && h('p',{className:intent==='remove'?'hv_warn':'hv_note',role:'status'},intent==='remove'?l.removal:l.reference),
+            intent ? h('div',{className:'hv_bar'},
+              button(intent==='link'?l.confirm:l.revoke,()=>void load(intent),intent==='link'?'primary':'danger'),button(t('cancel'),()=>plan('')))
+              :h('div',{className:'hv_bar'},canLink && button(linked?l.update:missing?l.restore:l.link,()=>plan('link')),
+                canRemove && button(l.remove,()=>plan('remove'),'danger')))),
+        !busy && !locked && !intent && h('div',{className:'hv_bar'},button(l.refresh,()=>void load(),'small')))
+    }
+    const accessLabels={
+      ru:{title:'Нужен доступ к Vault',note:'После входа запрос продолжится. Для нового подключения понадобится одно согласие.',
+        next:'Продолжить',cancel:'Отмена',ready:'Vault открыт. Продолжить запрос?',failed:'Не удалось подтвердить запрос. Проверьте его статус в чате.'},
+      en:{title:'Vault access required',note:'Unlock to resume. A new connection requires one approval.',
+        next:'Continue',cancel:'Cancel',ready:'Vault is unlocked. Continue the request?',failed:'Could not confirm the request. Check its status in chat.'},
+    }
+    function AccessDock({api,t,sessionId}) {
+      const [request,setRequest]=React.useState(null)
+      React.useEffect(()=>{
+        if (!sessionId) return
+        let live=true,timer,checking=false
+        async function poll() {
+          if (!live || checking) return
+          clearTimeout(timer)
+          if (document.hidden) return
+          checking=true
+          let delay=4000
+          try {
+            const next=await api.pendingAccess({sessionId})
+            if (!live) return
+            if (next?.id) delay=1500
+            setRequest(prev=>next?.id ? prev?.id===next.id ? prev : {...next,sessionId} : null)
+          } catch {
+            if (live) setRequest(null)
+            delay=8000
+          } finally {
+            checking=false
+            if (live && !document.hidden) timer=setTimeout(poll,delay)
+          }
+        }
+        void poll()
+        window.addEventListener('focus',poll)
+        document.addEventListener('visibilitychange',poll)
+        return ()=>{live=false;clearTimeout(timer);window.removeEventListener('focus',poll);document.removeEventListener('visibilitychange',poll)}
+      },[api,sessionId])
+      if (!sessionId || request?.sessionId!==sessionId) return null
+      return h(AccessPrompt,{key:request.id,api,t,request,close:()=>setRequest(prev=>prev?.id===request.id?null:prev)})
+    }
+    function AccessPrompt({api,t,request,close}) {
+      const l=accessLabels[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const [ready,setReady]=React.useState(false),[busy,setBusy]=React.useState(false),[error,setError]=React.useState(false)
+      const submitting=React.useRef(false)
+      async function finish(approved,explicit=false) {
+        if (submitting.current || (approved && !ready && !explicit)) return
+        submitting.current=true;setBusy(true);setError(false)
+        try {
+          const result=await api.finishAccess({id:request.id,sessionId:request.sessionId,approved})
+          if(approved && !result)throw Error()
+          close()
+        } catch {setError(true);setReady(false)}
+        finally {submitting.current=false;setBusy(false)}
+      }
+      return h('section',{className:'hv_card hv_welcome','aria-busy':busy},
+        h('strong',null,l.title,' · ',request.label),request.endpoint && h('code',null,request.endpoint),
+        h('p',{className:'hv_note'},request.discover?(l===accessLabels.ru?'После входа Vault проверит подключение и запросит список инструментов.':'After unlock, Vault verifies the link and requests the server tool list.'):request.endpoint?l.note:l===accessLabels.ru?'Показать агенту названия подключений без запросов к серверам.':'List connection names for the agent without contacting servers.'),error && errorBox(l.failed),
+        busy ? h('span',{role:'status'},t('working')) : !ready ? h(InlineUnlock,{
+          api,t,onUnlocked:explicit=>explicit?void finish(true,true):setReady(true),onCancel:()=>void finish(false),
+        }) : h('div',{className:'hv_bar'},h('span',{role:'status'},l.ready),
+          h('button',{type:'button',className:'hv_btn primary',onClick:()=>void finish(true)},l.next),
+          h('button',{type:'button',className:'hv_btn',onClick:()=>void finish(false)},l.cancel)))
+    }
+    const vaultMcpLabels={
+      ru:{
+        open:'Подключить MCP',close:'Закрыть',refresh:'Обновить',name:'Имя сервера',endpoint:'Адрес MCP',auth:'Авторизация',
+        origin:'Разрешённый сервис',nameHint:'1–32 символа: a–z, 0–9, «-», «_». Начните с буквы.',
+        urlHint:'HTTPS без пароля, параметров и фрагмента. Не вставляйте ключ в адрес.',
+        invalid:'Проверьте имя и HTTPS-адрес.',wrongOrigin:'Адрес не совпадает с сервисом этой записи.',taken:'Имя уже занято.',
+        saved:'Сохранено',test:'Проверить',tested:'Доступных инструментов:',testFailed:'Проверка не удалась. Проверьте адрес и доступ.',
+        approve:'Подключить и разрешить',remove:'Отключить',revoke:'Подтвердить отключение',
+        grant:'Сервер получит этот ключ. До отзыва Vault разрешит все вызовы из любых чатов, включая изменения, без повторных вопросов.',
+        lease:'После автоблокировки доступ может сохраняться до 8 часов с момента входа. Ручная блокировка завершает сеанс.',
+        disconnect:'Отозвать доступ этого подключения? Запись останется в Vault, ключ на сервере не изменится.',
+        linked:'Подключение сохранено. Проверьте доступ.',removed:'Подключение удалено.',failed:'Результат не подтверждён. Обновите список перед повтором.'
+      },
+      en:{
+        open:'Connect MCP',close:'Close',refresh:'Refresh',name:'Server name',endpoint:'MCP endpoint',auth:'Authentication',
+        origin:'Allowed origin',nameHint:'1–32 characters: a–z, 0–9, “-”, “_”. Start with a letter.',
+        urlHint:'HTTPS only. No credentials, query or fragment. Never include a key in the URL.',
+        invalid:'Check the name and HTTPS endpoint.',wrongOrigin:'The endpoint does not match the record’s origin.',taken:'Name already in use.',
+        saved:'Saved',test:'Test',tested:'Available tools:',testFailed:'Test failed. Check the endpoint and access.',
+        approve:'Connect and allow',remove:'Disconnect',revoke:'Confirm disconnect',
+        grant:'This server receives the key. Until revoked, Vault allows all calls from all chats, including changes, without further prompts.',
+        lease:'Access may survive idle lock for up to 8 hours after sign-in. Manual lock ends the session.',
+        disconnect:'Revoke this connection? The Vault record and the server key will remain unchanged.',
+        linked:'Connection saved. Test access to verify.',removed:'Connection removed.',failed:'Result not confirmed. Refresh the list before retrying.'
+      },
+    }
+    function vaultMcpEndpoint(value) {
+      if (typeof value!=='string' || value.length>2048 ||
+          !/^https:\/\/[a-zA-Z0-9.-]+(?::[1-9][0-9]{0,4})?(?:\/[a-zA-Z0-9._~\/-]*)?$/.test(value) ||
+          /(?:^|\/)\.{1,2}(?:\/|$)/.test(value)) return null
+      try {
+        const url=new URL(value)
+        return url.host.toLowerCase()===value.slice(8).split('/')[0].replace(/:443$/,'').toLowerCase()?url:null
+      } catch {return null}
+    }
+    function vaultMcpConnection(source) {
+      const {name,endpoint,auth}=source??{}
+      if (typeof name!=='string' || !/^[a-z][a-z0-9_-]{0,31}$/.test(name) || !vaultMcpEndpoint(endpoint) ||
+          !['bearer','x-api-key'].includes(auth)) return null
+      return {name,endpoint,auth}
+    }
+    function vaultMcpInfo(info,id,suggestion) {
+      if (!info || info.id!==id || !Number.isSafeInteger(info.revision) || info.revision<1 || typeof info.title!=='string' ||
+          !Array.isArray(info.connections)) throw Error('Invalid MCP info')
+      const origin=info.origin?vaultMcpEndpoint(info.origin)?.origin:''
+      if (origin===undefined) throw Error('Invalid MCP origin')
+      const connections=info.connections.map(vaultMcpConnection)
+      if (connections.some(c=>!c) || new Set(connections.map(c=>c.name)).size!==connections.length) throw Error('Invalid connections')
+      const endpoint=[suggestion?.endpoint,info.endpoint].find(x=>{
+        const url=vaultMcpEndpoint(x)
+        return url && (!origin || url.origin===origin)
+      })||''
+      const name=[suggestion?.name,info.name].find(x=>typeof x==='string' && /^[a-z][a-z0-9_-]{0,31}$/.test(x) && !connections.some(c=>c.name===x))||''
+      const auth=[suggestion?.auth,info.auth].find(x=>['bearer','x-api-key'].includes(x))||'bearer'
+      return {title:info.title,revision:info.revision,origin,connections,draft:{name,endpoint,auth}}
+    }
+    function McpConnect(props) {
+      return h(VaultMcpPanel,{...props,key:props.id})
+    }
+    function VaultMcpPanel({api,t,id,onChanged,suggestion}) {
+      const l=vaultMcpLabels[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const [open,setOpen]=React.useState(false),[locked,setLocked]=React.useState(false)
+      const [view,setView]=React.useState(null),[intent,setIntent]=React.useState(null)
+      const [busy,setBusy]=React.useState(false),[error,setError]=React.useState(''),[notice,setNotice]=React.useState('')
+      const live=React.useRef(false),pending=React.useRef(false),generation=React.useRef(0)
+      React.useEffect(()=>{live.current=true;return()=>{live.current=false;generation.current++}},[])
+      function clear() {generation.current++;setView(null);setIntent(null);setError('');setNotice('')}
+      function close(){clear();setLocked(false);setOpen(false)}
+      function unlock(){clear();setLocked(true)}
+      React.useEffect(()=>{
+        if (!open || !view || busy || locked) return
+        let timer,active=true
+        async function check(){
+          const current=generation.current
+          const state=await api.status().catch(()=>null)
+          if (!active || current!==generation.current || pending.current) return
+          if (!state?.unlocked) unlock()
+          else timer=setTimeout(check,1000)
+        }
+        timer=setTimeout(check,1000)
+        return ()=>{active=false;clearTimeout(timer)}
+      },[api,open,!!view,busy,locked])
+      async function perform(action='load',target=null){
+        if (!live.current || pending.current || (action!=='load' && !view)) return
+        if (action==='save' && !intent) return
+        pending.current=true;setBusy(true);setOpen(true);setError('');setNotice('');setLocked(false)
+        const current=++generation.current
+        const active=()=>live.current && current===generation.current
+        try {
+          const state=await api.status()
+          if (!active()) return
+          if (!state?.unlocked) return unlock()
+          if (action==='test') {
+            const result=await api.mcpTest({id,name:target.name,revision:view.revision})
+            if (!Number.isSafeInteger(result?.count) || result.count<0) throw Error()
+            if (active()) setNotice(`${target.name} · ${l.tested} ${result.count}`)
+            return
+          }
+          if (action==='save') {
+            const {name,endpoint,auth}=intent.target
+            const args={id,name,revision:view.revision,confirmed:true}
+            if (intent.remove) await api.mcpDisconnect(args)
+            else {
+              const saved=vaultMcpConnection(await api.mcpConnect({...args,endpoint,auth}))
+              if (!saved || saved.name!==name || saved.auth!==auth || vaultMcpEndpoint(saved.endpoint).href!==vaultMcpEndpoint(endpoint).href) throw Error()
+            }
+            if (!active()) return
+          }
+          const info=vaultMcpInfo(await api.mcpInfo({id}),id,action==='load'?suggestion:null)
+          if (!active()) return
+          if (action==='save') {
+            const found=info.connections.find(c=>c.name===intent.target.name)
+            if (intent.remove?!!found:!found || found.auth!==intent.target.auth || vaultMcpEndpoint(found.endpoint).href!==vaultMcpEndpoint(intent.target.endpoint).href) throw Error()
+            setNotice(intent.remove?l.removed:l.linked)
+          }
+          setView(info);setIntent(null)
+          if (action==='save') await onChanged?.()
+        } catch {
+          if (!active()) return
+          const state=await api.status().catch(()=>null)
+          if (!active()) return
+          if (!state?.unlocked) return unlock()
+          if (action!=='test') {setView(null);setIntent(null)}
+          setError(action==='test'?l.testFailed:l.failed)
+        } finally {pending.current=false;if (live.current) setBusy(false)}
+      }
+      const button=(label,fn,variant='',disabled=false)=>h('button',{type:'button',className:`hv_btn ${variant}`,disabled:busy||disabled,onClick:fn},label)
+      if (!open) return button(l.open,()=>void perform(),'small')
+      const draft=view?.draft
+      const candidate=vaultMcpConnection(draft)
+      const problem=!candidate?l.invalid:view.origin && vaultMcpEndpoint(candidate.endpoint).origin!==view.origin?l.wrongOrigin:
+        view.connections.some(c=>c.name===candidate.name)?l.taken:''
+      function edit(k,v){setView({...view,draft:{...draft,[k]:v}});setNotice('');setError('')}
+      function plan(target,remove){setNotice('');setError('');setIntent({target,remove})}
+      const authLabel=auth=>auth==='bearer'?'Bearer':'X-API-Key'
+      const details=target=>h('div',{style:{minWidth:0},dir:'ltr'},h('bdi',null,target.name),` · ${authLabel(target.auth)}`,
+        h('div',{className:'hv_meta'},target.endpoint))
+      const input=(key,label,max,placeholder)=>h('label',{className:'hv_field'},h('span',{className:'hv_label'},label),
+        h('input',{type:key==='endpoint'?'url':'text',dir:'ltr',className:'hv_input',disabled:busy,maxLength:max,
+          autoComplete:'off',spellCheck:false,autoCorrect:'off',autoCapitalize:'none',placeholder,value:draft[key],onChange:e=>edit(key,e.target.value)}))
+      return h('section',{className:'hv_hint hv_block',style:{minWidth:0,overflowWrap:'anywhere'},'aria-label':l.open,'aria-busy':busy,
+        onPaste:e=>e.stopPropagation(),onKeyDown:e=>{e.stopPropagation();if(e.key==='Escape'&&!busy){e.preventDefault();if(intent)setIntent(null);else close()}}},
+        h('div',{className:'hv_line'},h('strong',null,l.open),button(l.close,close,'small')),
+        busy && h('span',{role:'status'},t('working')),
+        locked && h(InlineUnlock,{api,t,onUnlocked:()=>void perform(),onCancel:close}),
+        errorBox(error),notice && h('div',{role:'status',className:'hv_notice'},notice),
+        view && h(React.Fragment,null,
+          h('div',null,h('bdi',null,view.title),' · ',h('code',{dir:'ltr'},id)),
+          intent?h(React.Fragment,null,details(intent.target),
+            h('p',{className:intent.remove?'hv_warn':'hv_note'},intent.remove?l.disconnect:l.grant),
+            !intent.remove && h('p',{className:'hv_note'},l.lease),
+            h('div',{className:'hv_bar'},button(intent.remove?l.revoke:l.approve,()=>void perform('save'),intent.remove?'danger':'primary'),button(t('cancel'),()=>setIntent(null))))
+          :h(React.Fragment,null,
+            view.connections.map(c=>h('div',{key:c.name,className:'hv_line'},details(c),h('div',{className:'hv_bar'},
+              h('span',{className:'hv_meta'},l.saved),button(l.test,()=>void perform('test',c)),button(l.remove,()=>plan(c,true),'danger')))),
+            h('div',{className:'hv_form'},input('name',l.name,32,'my-service'),
+              h('label',{className:'hv_field'},h('span',{className:'hv_label'},l.auth),
+                h('select',{className:'hv_input',disabled:busy,value:draft.auth,onChange:e=>edit('auth',e.target.value)},
+                  ['bearer','x-api-key'].map(v=>h('option',{key:v,value:v},authLabel(v)))))),
+            h('p',{className:'hv_note'},l.nameHint),input('endpoint',l.endpoint,2048,'https://example.org/mcp'),
+            h('p',{className:'hv_note'},l.urlHint),view.origin && h('div',{className:'hv_meta'},l.origin,': ',h('bdi',null,view.origin)),
+            draft.name && draft.endpoint && problem && errorBox(problem),
+            h('div',{className:'hv_bar'},button(l.open,()=>plan(candidate,false),'primary',!!problem)))),
+        !busy && !locked && !intent && button(l.refresh,()=>void perform(),'small'))
+    }
+    // SHIELD_SOURCE_END
+    const shieldMessages={
+      ru:{active:'Проверка вставок включена',auto:'Автосохранение секретов включено',hint:'Отключить: Настройки Vault → Vault Shield',loading:'Проверяю состояние защиты. Не вставляйте секреты.',
+        unverified:'Статус Shield неизвестен. Не вставляйте секреты. Проверьте подключение.',
+        ambiguous:'Возможен секрет. Вставка отменена. Сохраните данные через Vault или удалите их из исходного текста.',
+        scope:'Вставка отменена: не удалось однозначно определить редактор. Используйте вкладку Vault.',
+        unsafe:'Не удалось отменить вставку. Проверьте черновик и не отправляйте его.',
+        waiting:'Вставка отменена: предыдущий запрос ещё не завершён. Повторите позже.',
+        confirm:'Обнаружено секретов:',save:'Сохранить и вставить ссылки',saving:'Сохраняю в Vault…',
+        cancelled:'Вставка отменена.',failed:'Сохранение не подтверждено. Проверьте Vault перед повтором. Исходный текст не вставлен.',
+        changed:'Сохранено, но редактор изменился. Черновик не перезаписан.',retry:'Вставить ссылку',
+        saved:'Вставлены ссылки. Перед отправкой проверьте текст.',deleted:'Запись удалена. Если ссылка осталась в тексте, удалите её вручную.',
+        dismiss:'Закрыть',blocked:'Shield не смог проверить вставку. Используйте вкладку Vault.'},
+      en:{active:'Paste detection enabled',auto:'Automatic secret saving enabled',hint:'Turn off in Vault settings → Vault Shield',loading:'Checking protection. Do not paste secrets yet.',
+        unverified:'Shield status unknown. Do not paste secrets. Check your connection.',
+        ambiguous:'Possible secret. Paste blocked. Use Vault or remove sensitive data from the source.',
+        scope:'Paste blocked: ambiguous editor. Use the Vault tab.',unsafe:'Paste could not be cancelled. Review your draft and do not send it.',
+        waiting:'Paste blocked: another request is pending. Try again later.',confirm:'Detected secrets:',save:'Save and insert references',
+        saving:'Saving to Vault…',cancelled:'Paste cancelled.',failed:'Save not confirmed. Check Vault before retrying. Original text was not inserted.',
+        changed:'Saved, but the editor changed. Your draft was not overwritten.',retry:'Insert reference',
+        saved:'References inserted. Review your message before sending.',deleted:'Entry deleted. Remove any remaining reference manually.',
+        dismiss:'Close',blocked:'Shield could not check this paste. Use the Vault tab.'},
+    }
+    function shieldRequestId() {
+      return 'req_'+Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('')
+    }
+    function shieldPaste(event,policy,scanner) {
+      if (!policy?.enabled || !event.isTrusted || !['paste','beforeinput'].includes(event.type) ||
+          (event.type==='beforeinput' && event.inputType!=='insertFromPaste')) return null
+      let found
+      try {
+        const transfer=event.clipboardData ?? event.dataTransfer
+        const text=transfer?.getData('text/plain') || (event.type==='beforeinput'?event.data:null)
+        if (!text) return null
+        found=scanner(text)
+        if (!found || (found.ambiguous && !policy.warn)) return null
+      } catch {found={blocked:true}}
+      if (!event.cancelable) return {unsafe:true}
+      event.preventDefault();event.stopImmediatePropagation()
+      if (!event.defaultPrevented) return {unsafe:true}
+      return found
+    }
+    async function saveAndReplace(api,job,stillCurrent) {
+      const {entries}=await api.saveShield({requestId:job.requestId,items:job.found.items,suggestions:job.found.suggestions,confirmed:job.confirmed})
+      if (!Array.isArray(entries) || entries.length!==job.found.items.length) throw Error('Invalid receipt')
+      const safe=job.found.render(entries.map(e=>`[vault:${e.id}]`))
+      let inserted=false
+      try {inserted=stillCurrent() && job.actions.insertText(safe,job.span)===true} catch {}
+      return {entries,inserted}
+    }
+    function shieldPanelVisible(error,message,count,rows) {
+      return Boolean(error || message || count || rows.length)
+    }
+    function ShieldDock(props) {
+      return h(ShieldSession,{...props,key:props.sessionId})
+    }
+    function ShieldSession({api,t,inputActions,sessionId,input}) {
+      const l=shieldMessages[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const policy=React.useSyncExternalStore(api.onShield,api.shieldSnapshot)
+      const [error,setError]=React.useState(false)
+      const [message,setMessage]=React.useState('')
+      const [rows,setRows]=React.useState([])
+      const [count,setCount]=React.useState(0)
+      const root=React.useRef(null),live=React.useRef(false),pending=React.useRef(null),busy=React.useRef(false)
+      const timer=React.useRef(null),actions=React.useRef(inputActions)
+      React.useLayoutEffect(()=>{actions.current=inputActions},[inputActions])
+      function cancel() {
+        clearTimeout(timer.current);pending.current=null;setCount(0);setMessage('cancelled')
+      }
+      React.useEffect(()=>{
+        let current=true
+        const check=()=>api.refreshShield().then(()=>{if(current)setError(false)},()=>{if(current)setError(true)})
+        void check();window.addEventListener('focus',check)
+        const off=api.onSetup(check)
+        return ()=>{current=false;off();window.removeEventListener('focus',check)}
+      },[api])
+      async function save(job) {
+        if (!job || busy.current) return
+        clearTimeout(timer.current);pending.current=null;setCount(0)
+        busy.current=true;setMessage('saving')
+        try {
+          const result=await saveAndReplace(api,job,()=>live.current && root.current?.isConnected && !root.current.ownerDocument.hidden &&
+            job.editor.getClientRects().length>0 && job.scope.contains(root.current) && job.scope.contains(job.editor) &&
+            actions.current===job.actions && api.shieldSnapshot()?.enabled && job.editor.isConnected && root.current.ownerDocument===job.editor.ownerDocument)
+          if (!live.current) return
+          setRows(old=>[...result.entries.map((entry,i)=>({...entry,missed:!result.inserted,template:job.found.items[i].template,suggestion:job.found.suggestions?.[i]})),...old].slice(0,24))
+          setMessage(result.inserted?'saved':'changed')
+        } catch {if(live.current)setMessage('failed')}
+        finally {busy.current=false}
+      }
+      React.useLayoutEffect(()=>{
+        live.current=true
+        return ()=>{live.current=false;pending.current=null;clearTimeout(timer.current)}
+      },[])
+      React.useLayoutEffect(()=>{
+        if (!policy?.enabled || !sessionId) {if(pending.current)cancel();setRows(prev=>prev.length?[]:prev);return}
+        const node=root.current,doc=node.ownerDocument,win=doc.defaultView
+        let suppressed=false
+        function handler(event) {
+          if (event.defaultPrevented || !event.isTrusted || doc.hidden || !node.isConnected) return
+          if (event.type==='beforeinput' && event.inputType!=='insertFromPaste') return
+          const editor=event.composedPath().find(el=>el?.matches?.('[data-composer-input]'))
+          if (!editor?.isContentEditable || !editor.contains(doc.activeElement)) return
+          // A listener for another visible conversation must not process this editor.
+          let scope=node.parentElement
+          while(scope && !scope.querySelector('[data-composer-input]'))scope=scope.parentElement
+          if (!scope?.contains(editor))return
+          if (event.type==='beforeinput' && suppressed) {event.preventDefault();event.stopImmediatePropagation();return}
+          const found=shieldPaste(event,policy,text=>scanShield(text,input?.draft?.slice(-512)||''))
+          if (!found) return
+          if (found.unsafe) {setMessage('unsafe');return}
+          if (event.type==='paste') {suppressed=true;win.setTimeout(()=>{suppressed=false},0)}
+          const editors=Array.from(scope.querySelectorAll('[data-composer-input]')).filter(el=>el.isContentEditable && el.getClientRects().length)
+          if (editors.length!==1 || editors[0]!==editor || scope.querySelectorAll('[data-hv-shield]').length!==1) {setMessage('scope');return}
+          if (found.blocked || found.ambiguous) {setMessage(found.blocked?'blocked':'ambiguous');return}
+          if (busy.current || pending.current) {setMessage('waiting');return}
+          try {
+            const job={found,editor,scope,actions:inputActions,span:inputActions.captureInsertion(),requestId:shieldRequestId(),confirmed:false}
+            if (policy.autoSave) void save(job)
+            else {
+              pending.current=job;setCount(found.items.length);setMessage('')
+              timer.current=win.setTimeout(cancel,60000)
+            }
+          } catch {setMessage('blocked')}
+        }
+        const clear=()=>{if(pending.current)cancel()}
+        win.addEventListener('paste',handler,true);win.addEventListener('beforeinput',handler,true)
+        win.addEventListener('blur',clear);doc.addEventListener('visibilitychange',clear)
+        return ()=>{
+          win.removeEventListener('paste',handler,true);win.removeEventListener('beforeinput',handler,true)
+          win.removeEventListener('blur',clear);doc.removeEventListener('visibilitychange',clear)
+        }
+      },[policy,inputActions,api,sessionId,input?.draft])
+      if (!policy && !error) return h('div',{className:'hv_shield_dock hv_meta',role:'status'},l.loading)
+      if (!policy?.enabled && !error) return null
+      function insert(entry) {
+        try {
+          if (!inputActions.insertText(`[vault:${entry.id}]`,inputActions.captureInsertion())) throw Error()
+          setRows(prev=>prev.map(r=>r.id===entry.id?{...r,missed:false}:r));setMessage('saved')
+        } catch {setMessage('changed')}
+      }
+      // Keep the session anchor mounted for the next paste, but no idle UI or spacing.
+      if (!shieldPanelVisible(error,message,count,rows)) return h('section',{ref:root,hidden:true,'data-hv-shield':''})
+      return h('section',{ref:root,className:'hv_shield_dock','data-hv-shield':'', 'aria-label':'Vault Shield'},
+        h('div',{className:'hv_line'},h('span',{role:'status',className:error?'hv_err':'hv_meta'},'Vault Shield · ',error?l.unverified:l[message]||(policy?.autoSave?l.auto:l.active)),
+          !error && h('span',{className:'hv_meta'},l.hint),
+          (rows.length>0 || message) && !count && !busy.current && h('button',{type:'button',className:'hv_btn small',onClick:()=>{setRows([]);setMessage('')}},l.dismiss)),
+        count>0 && h('div',{className:'hv_bar'},`${l.confirm} ${count}`,
+          h('button',{type:'button',className:'hv_btn primary',onClick:()=>{const job=pending.current;if(job){job.confirmed=true;void save(job)}}},l.save),
+          h('button',{type:'button',className:'hv_btn',onClick:cancel},t('cancel'))),
+        rows.map(entry=>h('div',{key:entry.id},h(ShieldReceipt,{api,t,entry,
+          onChange:next=>setRows(prev=>prev.map(r=>r.id===entry.id?{...r,...next}:r)),
+          onClose:()=>{setRows(prev=>prev.filter(r=>r.id!==entry.id));if(!busy.current&&!count)setMessage('')},
+          onRemove:()=>{setRows(prev=>prev.filter(r=>r.id!==entry.id));setMessage('deleted')}}),
+          entry.missed && h('button',{type:'button',className:'hv_btn',onClick:()=>insert(entry)},l.retry))))
+    }
     function RequestTail({ api, t, sessionId, turn, useChat }) {
       const ids = turn.data.get(turnKey)
       const latest = useChat(snapshot => snapshot.timeline.turnOrder.at(-1) === turn.turn)
@@ -1721,6 +2803,16 @@ window.__ModuleLoader__.load({
         }, VaultPanel))
 
         ctx.uiConversation.events.register(requestDefinition)
+
+        ctx.slots.inject('conversation.input.dock',()=>ctx.slots.register({
+          name:'conversation.input.dock',id:'hybrid-vault-access-090',order:29,
+          inject:()=>({api,t}),
+        },AccessDock))
+
+        ctx.slots.inject('conversation.input.dock',()=>ctx.slots.register({
+          name:'conversation.input.dock',id:'hybrid-vault-shield-service-names',order:31,
+          inject:()=>({api,t}),
+        },ShieldDock))
 
         ctx.slots.inject('conversation.input.dock',()=>ctx.slots.register({
           name:'conversation.input.dock',id:'hybrid-vault-welcome',order:30,
