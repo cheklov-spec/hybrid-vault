@@ -4,7 +4,7 @@ Hybrid Vault for DeepSeek Harness is a pre-release credential manager. It has no
 
 ## Reporting a concern
 
-Do not post secrets, reproductions containing live data, vault files, backup files, logs or unredacted screenshots in public issues. If the project repository offers private vulnerability reporting, use it. Otherwise ask the maintainer for a private channel without disclosing sensitive details. No dedicated contact or response deadline is published here.
+Use [GitHub private vulnerability reporting](https://github.com/cheklov-spec/hybrid-vault/security/advisories/new). Do not post secrets, reproductions containing live data, vault files, backup files, logs or unredacted screenshots in public issues.
 
 For a private report, provide the plugin and DSH versions, platform, install method, impact and minimal steps using disposable data. If a key might have escaped, revoke or rotate it at the issuing service. Locking the vault or changing its master password does not revoke a remote key.
 
