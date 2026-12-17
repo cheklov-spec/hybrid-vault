@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Hybrid Vault",
-    "description": "Paste credentials. Connect MCP servers. Keep secrets out of AI conversations. Shield saves recognized keys and replaces them in your draft. Check before sending: typing and files aren’t covered. Manage keys and revoke access in Vault. Approved servers receive the key across chats until you disconnect."
+    "description": "Pasted a whole MCP configuration into chat? Vault Shield replaces recognized keys with references before you send. Check your draft: typing and files aren’t covered. Manage access in Vault. Approved servers receive the key across chats until you disconnect."
   }
 }
