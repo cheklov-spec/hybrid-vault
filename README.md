@@ -8,12 +8,13 @@ Copyright 2026 cheklov-spec · [Apache License 2.0](LICENSE)
 
 Hybrid Vault adds a **Vault** tab and credential request cards to DeepSeek Harness (DSH). Enter a new key in a card or select a compatible record. The agent gets a reference, not the value entered in the form. Saving, continuing the conversation and authorizing a network operation are three separate actions.
 
-**Public beta:** [hybrid-vault@0.6.0-beta.1](https://www.npmjs.com/package/hybrid-vault/v/0.6.0-beta.1). This is a third-party plugin, not an official DSH bundle. Start with disposable credentials. No independent security audit has been performed.
+**Public beta:** [Download 0.6.0-beta.1 from GitHub Releases](https://github.com/cheklov-spec/hybrid-vault/releases/tag/v0.6.0-beta.1). This is a third-party plugin, not an official DSH bundle. Start with disposable credentials. No independent security audit has been performed.
 
 ## Install and update
 
 - **From source now:** follow [the development instructions](CONTRIBUTING.md), then enter the absolute package directory in **Plugins → Add plugin**. Keep the directory in place: DSH links it. Git sources do not include native binaries.
-- **From npm:** in **Plugins → Add plugin**, enter `hybrid-vault@0.6.0-beta.1`, verify the publisher (`dcheklov`) and confirm. `hybrid-vault@beta` follows the beta tag at install time and may point to a different build.
+- **From GitHub Releases:** download `hybrid-vault-0.6.0-beta.1.tgz` and `SHA256SUMS.txt` into the same folder. Verify with `shasum -a 256 -c SHA256SUMS.txt` on macOS, then enter the absolute path to the `.tgz` in **Plugins → Add plugin**. Choose the `.tgz`, not the source ZIP.
+- **npm publication pending.** Only after publication, check the publisher (`dcheklov`) and install `hybrid-vault@0.6.0-beta.1` in **Plugins → Add plugin**. Do not install an unverified namesake.
 - **Update:** export a backup first. For registry installs use **Plugins → Refresh → Hybrid Vault → Versions** when a newer compatible release is available. For a linked checkout, review changes, update the source and reload the plugin. Never run two hosts against one storage directory. Do not downgrade against live data.
 
 Use a trusted DSH host and check the package's `engines.dsh` requirement. The vault lives on the **host**, not necessarily on the device displaying the UI.
