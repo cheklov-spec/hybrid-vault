@@ -27,6 +27,19 @@ function fixture(t) {
 const text = s => readFileSync(s.vaultPath,'utf8')
 const locked = {code:'VAULT_LOCKED'}
 
+test('async unlock rejects overlapping requests, late lock, concurrent append and incorrect password',async t=>{
+  const {store:s}=fixture(t);s.initialize(pass);s.lock()
+  const first=s.unlockAsync(pass)
+  await assert.rejects(s.unlockAsync(pass),{code:'BUSY'})
+  s.lock('system');await assert.rejects(first,{code:'STALE_VAULT'})
+  assert.equal(s.status().unlocked,false)
+  const pending=s.unlockAsync(pass);s.save(sample)
+  await assert.rejects(pending,{code:'STALE_VAULT'})
+  await assert.rejects(s.unlockAsync(other),{code:'BAD_PASSWORD'})
+  assert.equal(s.status().unlocked,false)
+  assert.equal((await s.unlockAsync(pass)).unlocked,true);assert.equal(s.list().length,1)
+})
+
 test('security settings: current password required, no change on failure, idle persists',t=>{
   const {store:s,fresh}=fixture(t)
   s.initialize(pass); s.save(sample)

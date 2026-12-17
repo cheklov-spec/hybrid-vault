@@ -10,6 +10,16 @@ For a private report, provide the plugin and DSH versions, platform, install met
 
 ## Trust boundaries
 
+### Private view and agent requests (0.10 preview)
+
+`vault_private_view` returns a card descriptor, never a secret. The owner chooses a field in a local dialog after unlocking. Showing and copying require separate user gestures. The Host checks the owner, field and revision before returning a value to the UI. No agent-facing Vault method returns a plaintext value, writes it to a user-selected file, or copies it. Names, field labels and other metadata are not private storage.
+
+The plugin also denies explicit agent tool calls that target the Vault directory, export a Vault reference through selected file or shell tools, or use recognized clipboard commands. This can block unrelated clipboard automation. These checks are defense in depth, **not an OS sandbox**: obfuscated commands, other tools, screen capture, simulated input, a compromised client and processes with the same OS identity remain outside this guarantee. A trusted browser event does not prove a human initiated it. Use a separate OS account and restrict agent tools for stronger isolation. Never paste a copied value into chat. Server response filtering covers known direct and common encoded echoes, not arbitrary transformations.
+
+Duplicate matching uses unlocked records in memory. Locked saves never query existing secrets; there is no persistent plaintext fingerprint index. The Duplicates filter only reports matching active records. Review bindings before removing an entry.
+
+### Data flows
+
 - **Host:** the Vault UI sends values to the DSH host via owner-restricted RPC, not as assistant messages. The host decrypts entries in memory while unlocked. Trust the OS, host, UI, local account, installed plugins and any tools allowed to inspect or modify this environment. A compromised host, malicious code running as the same user, a keylogger or access to process memory is outside the protection model. Memory clearing is best effort.
 - **Agent:** the chat card passes a reference only when you continue. While unlocked, metadata tools can disclose titles, record IDs, field names, labels and related metadata. A reference is not permission to send a key. Never enter secrets in message text, prompts, reasons, titles, labels, placeholders or URLs.
 - **Shield:** plain text pasted into a supported chat editor is scanned locally. Recognition and saving are on by default for initialized v2 vaults, including during idle lock. A detected key is sent to the DSH host, not inserted as plaintext into the draft. Detection is not guaranteed. Typing, files, drag-and-drop, other editors and unsupported formats are not protected. Turning off warnings lets ambiguous input through. Use the private card for sensitive values. Clearing a draft does not delete saved entries. Treat names and addresses as public metadata.

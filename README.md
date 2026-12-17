@@ -28,6 +28,8 @@ You decide which server can use each key. The key stays encrypted on your DeepSe
 
 ## Security by design
 
+**Need the key yourself?** Ask for a private view. In 0.10, the agent can offer a masked card without receiving the value. Unlock Vault and choose whether to show the field for 15 seconds or copy it yourself. Screen and clipboard access remain your responsibility.
+
 - **Local storage.** Your vault stays on the computer running DeepSeek Harness. No separate cloud account is required.
 - **A separate key for each record.** AES-256-GCM encrypts each entry and detects tampering when Vault reads it.
 - **Masking before you send.** Shield replaces recognized secrets in pasted text with references, so the original values stay out of that message and its history.

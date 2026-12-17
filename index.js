@@ -9,6 +9,7 @@ import { touch } from './lib/touch.js'
 import { watchLock } from './lib/watch.js'
 import { Requests } from './lib/requests.js'
 import { buildTools } from './lib/tools.js'
+import { privacyGuard } from './lib/privacy.js'
 import { HybridVaultRemoteService } from './lib/remote.mjs'
 
 export const name = 'hybrid-vault'
@@ -44,6 +45,7 @@ export async function apply(ctx, config = {}) {
     }
   })
   await ctx.plugin(HybridVaultRemoteService, backend)
+  ctx.tools.guard(privacyGuard(store.dir))
   ctx.tools.register(mcp.catalogTool())
   ctx.tools.register(mcp.connectTool(ctx.userQuestions))
   mcp.restoreNames()

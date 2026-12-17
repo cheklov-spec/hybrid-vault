@@ -65,6 +65,7 @@ window.__ModuleLoader__.load({
       fieldTitle: 'Name',
       fieldApiUrl: 'API URL',
       fieldApiKey: 'API key',
+      databaseUrl:'Database connection URL',secretUrl:'Secret URL',privateKey:'Private key (PEM)',sshKey:'SSH private key',oauthToken:'OAuth token',webhookUrl:'Webhook URL',botToken:'Bot token',duplicates:'Duplicates',duplicateGroup:'Duplicate group',privateTitle:'Private view',privateHint:'Reveal or copy manually. The value stays out of chat.',
       fieldUsername: 'Username',
       fieldPassword: 'Password',
       fieldValue: 'Value',
@@ -146,6 +147,7 @@ window.__ModuleLoader__.load({
       fieldTitle: 'Название',
       fieldApiUrl: 'API URL',
       fieldApiKey: 'API-ключ',
+      databaseUrl:'Строка подключения к БД',secretUrl:'Секретная ссылка',privateKey:'Приватный ключ (PEM)',sshKey:'Приватный ключ SSH',oauthToken:'Токен OAuth',webhookUrl:'Адрес вебхука',botToken:'Токен бота',duplicates:'Дубликаты',duplicateGroup:'Группа дублей',privateTitle:'Личный просмотр',privateHint:'Показать или скопировать значение можно только вручную. В чат оно не попадёт.',
       fieldUsername: 'Логин',
       fieldPassword: 'Пароль',
       fieldValue: 'Значение',
@@ -281,7 +283,7 @@ window.__ModuleLoader__.load({
         welcome:null, deferWelcome:null,
         save: 'entry',
         remove: 'request',
-        reveal: 'request',
+        reveal: 'request',duplicateGroups:null,
         dismissRequest: 'request',
         pendingRequest: 'request',
         submitRequest: 'request',
@@ -420,7 +422,8 @@ window.__ModuleLoader__.load({
         selectRequest: request => formCall('selectRequest',request),
         save: (entry) => call('save', entry),
         remove: (id,revision) => call('remove', {id,revision}),
-        reveal: (id,field) => call('reveal', {id,field}),
+        reveal: (id,field,revision) => call('reveal', {id,field,revision}),
+        duplicateGroups:()=>call('duplicateGroups'),
         dismissRequest: request => formCall('dismissRequest',request),
         pendingRequest: request => formCall('pendingRequest',request),
         submitRequest: request => formCall('submitRequest',request),
@@ -486,7 +489,10 @@ window.__ModuleLoader__.load({
     }
 
     const fieldKeys = { key:'fieldKey', value:'fieldValue', apiUrl:'fieldApiUrl', apiKey:'fieldApiKey', username:'fieldUsername', password:'fieldPassword' }
+    const secretShapes={'database-url':'databaseUrl','secret-url':'secretUrl','private-key':'privateKey','ssh-key':'sshKey','oauth-token':'oauthToken',webhook:'webhookUrl','bot-token':'botToken'}
+    for (const key of Object.values(secretShapes))fieldKeys[key]=key
     function fieldLabel(t, item) {
+      if (Object.values(secretShapes).includes(item.name))return t(item.name)
       if (Object.hasOwn(fieldKeys, item.name) && (!item.label || /^(Key|Value|API URL|API Key|Username|Password)$/i.test(item.label))) {
         return t(fieldKeys[item.name])
       }
@@ -494,9 +500,10 @@ window.__ModuleLoader__.load({
     }
     const shapes = {
       'api-key': ['apiKey'], 'api-url-key': ['apiUrl', 'apiKey'], 'username-password': ['username', 'password'],
-      'key-value': ['key', 'value'], custom: ['field1'],
+      'key-value': ['key', 'value'], ...Object.fromEntries(Object.entries(secretShapes).map(([k,v])=>[k,[v]])), custom: ['field1'],
     }
     function templateLabel(t, name) {
+      if (Object.hasOwn(secretShapes,name))return t(secretShapes[name])
       const keys = { 'api-key':'templateApiKey', 'api-url-key':'templateApiUrlKey', 'username-password':'templateUsernamePassword', 'key-value':'templateKeyValue', custom:'custom' }
       return t(Object.hasOwn(keys, name) ? keys[name] : 'custom')
     }
@@ -607,7 +614,11 @@ window.__ModuleLoader__.load({
         .some(key=>previous[key]!==current[key]) ? current : previous
     }
     async function readCurrentField(api,entry,item,isCurrent,onStale) {
-      const record = await api.reveal(entry.id,item.name)
+      let record
+      try {record=await api.reveal(entry.id,item.name,entry.revision)} catch(error) {
+        if (/STALE_ENTRY/.test(`${error?.code} ${error?.message}`)) {if(isCurrent())await onStale();return}
+        throw error
+      }
       if (!isCurrent()) return
       if (record.revision !== entry.revision) { await onStale(); return }
       if (typeof record.value !== 'string') throw Error('Invalid field')
@@ -738,6 +749,7 @@ window.__ModuleLoader__.load({
       const [setupTouch,setSetupTouch] = React.useState(false)
       const [status, setStatus] = React.useState(null)
       const [entries, setEntries] = React.useState([])
+      const [duplicateIds,setDuplicateIds]=React.useState(new Map())
       const [busy, setBusy] = React.useState('')
       const [error, setError] = React.useState('')
       const [notice, setNotice] = React.useState('')
@@ -785,7 +797,7 @@ window.__ModuleLoader__.load({
       const reset = React.useCallback(() => {
         redact()
         setExpanded(null); setDeleting(null); setDraft(null); setQuery(''); setFilters({})
-        setPassword(''); setConfirm(''); setEntries([]); setNotice('')
+        setPassword(''); setConfirm(''); setEntries([]); setDuplicateIds(new Map()); setNotice('')
       }, [redact])
       const refresh = React.useCallback(async () => {
         const check = ++generation.current
@@ -794,10 +806,19 @@ window.__ModuleLoader__.load({
           const state = await api.status()
           if (check !== generation.current) return
           const list = state.unlocked ? (await api.list()).entries : []
+          let groups=[]
+          if(state.unlocked && state.format===2 && list.length>1){
+            try {groups=(await api.duplicateGroups()).groups}
+            catch {
+              const now=await api.status()
+              if(!now.unlocked || now.accessEpoch!==state.accessEpoch)throw Error('VAULT_LOCKED')
+              if(check===generation.current)setError(t.locale().toLowerCase().startsWith('ru')?'Не удалось проверить дубликаты.':'Duplicate check unavailable.')
+            }
+          }
           if (check !== generation.current) return
           if (visible.current !== state.unlocked) reset()
           visible.current = state.unlocked
-          setStatus(state); setEntries(list)
+          setStatus(state); setEntries(list);setDuplicateIds(new Map(groups.flatMap((group,i)=>group.map(id=>[id,i+1]))))
         } catch (failure) {
           if (check !== generation.current) return
           visible.current = false; reset(); setStatus(null); setError(errorText(failure,t))
@@ -918,7 +939,7 @@ window.__ModuleLoader__.load({
       function newDraft(template, previous = {}) {
         const {title='',favorite=false,category='',tags=[],expiresOn=''}=previous
         return { title, favorite, category, tags, expiresOn, template, fields:shapes[template].map(name => ({ name,
-          label:template === 'custom' ? '' : t(fieldKeys[name]), sensitive:!['key','username','apiUrl'].includes(name), multiline:false })), values:{} }
+          label:template === 'custom' ? '' : t(fieldKeys[name]), sensitive:!['key','username','apiUrl'].includes(name), multiline:['privateKey','sshKey'].includes(name) })), values:{} }
       }
       function duplicate(list) {
         return list.some(item => item.id !== draft.id && comparable(item.title) === comparable(draft.title))
@@ -1032,6 +1053,7 @@ window.__ModuleLoader__.load({
             h('button', { type:'button', className:'hv_name', 'aria-expanded':expandedHere, onClick:toggle, disabled:pending },
               h('strong',null,entry.favorite && h('span',{'aria-label':org.favorite,role:'img'},'★ '),name),
               h('small',null,`${templateLabel(t,entry.template)} · ${formatTime(entry.updatedAt)}`),
+              duplicateIds.has(entry.id) && h('small',{className:'hv_due'},`${t('duplicateGroup')} ${duplicateIds.get(entry.id)} · …${entry.id.slice(-6)}`),
               labels && h('small',null,labels),
               entry.expiresOn && h('small',{className:expiry==='expired'?'hv_expired':expiry?'hv_due':''},
                 `${expiry==='expired'?org.overdue:org.until} ${entry.expiresOn} UTC`)),
@@ -1055,9 +1077,9 @@ window.__ModuleLoader__.load({
             const label = fieldLabel(t,item)
             return h('div', { key:item.name, className:'hv_value' },
               h('div', { className:'hv_fill' },h('span',{className:'hv_meta'},label),h('code',null,shown ? revealed.value : '••••••••')),
-              button(t(shown ? 'hide':'reveal'),shown ? redact : () => run('show',() => readField(entry,item,false)), 'small',
+              button(t(shown ? 'hide':'reveal'),shown ? redact : event => privateClick(event) && run('show',() => readField(entry,item,false)), 'small',
                 { title:t(shown ? 'hide':'access'), 'aria-label':`${t(shown ? 'hide':'access')}: ${label}` }),
-              button(t('copy'),() => run('copy',() => readField(entry,item,true)),'small',{'aria-label':`${t('copy')}: ${label}`}))
+              button(t('copy'),event => privateClick(event) && run('copy',() => readField(entry,item,true)),'small',{'aria-label':`${t('copy')}: ${label}`}))
           }))
       }
       function filterBar() {
@@ -1065,13 +1087,15 @@ window.__ModuleLoader__.load({
         function change(patch) {closeEditor(); setFilters({...filters,...patch})}
         return h('div',{className:'hv_bar hv_filters'},
           button(`★ ${org.favorites}`,()=>change({favorite:!filters.favorite}),filters.favorite?'primary':'',{'aria-pressed':!!filters.favorite}),
+          (duplicateIds.size>0 || filters.duplicates) && button(`${t('duplicates')} · ${duplicateIds.size}`,()=>change({duplicates:!filters.duplicates}),filters.duplicates?'primary':'',{'aria-pressed':!!filters.duplicates}),
           h('select',{className:'hv_input','aria-label':org.category,value:filters.category||'',disabled:pending,onChange:e=>change({category:e.target.value})},
             h('option',{value:''},org.categories),categories.map(c=>h('option',{key:c,value:c},c))),
           h('select',{className:'hv_input','aria-label':org.expiry,value:filters.expiry||'',disabled:pending,onChange:e=>change({expiry:e.target.value})},
             h('option',{value:''},org.all),h('option',{value:'soon'},org.soon),h('option',{value:'expired'},org.expired)),
-          (query || filters.favorite || filters.category || filters.expiry) && button(org.clear,()=>{closeEditor();setFilters({});setQuery('')},'small'))
+          (query || filters.favorite || filters.category || filters.expiry || filters.duplicates) && button(org.clear,()=>{closeEditor();setFilters({});setQuery('')},'small'))
       }
-      const shown = entries.filter(entry=>matchesOrganization(entry,templateLabel(t,entry.template),query,filters,today))
+      const shown = entries.filter(entry=>(!filters.duplicates || duplicateIds.has(entry.id)) && matchesOrganization(entry,templateLabel(t,entry.template),query,filters,today))
+      if(filters.duplicates)shown.sort((a,b)=>duplicateIds.get(a.id)-duplicateIds.get(b.id))
       return h('section', { className:'hv_root', 'aria-busy':pending },
         welcomeStep && open && h(SetupDialog,{api,t,initial:welcomeStep,close:()=>{setWelcomeStep(null);void refresh()}}),
         h('div',{ className:'hv_line' },h('h2',null,t('title')),
@@ -1447,28 +1471,30 @@ window.__ModuleLoader__.load({
         const data = event.data
         if (data?.turn == null) return null
         if (event.type === 'turn/start') return { id: String(data.turn), role: 'start' }
-        if ((event.type === 'tool/call' && data.name === 'vault_request' && data.callId)
+        if ((event.type === 'tool/call' && ['vault_request','vault_private_view'].includes(data.name) && data.callId)
           || (event.type === 'tool/result' && data.message?.source?.callId)) {
           return { id: String(data.turn), role: 'update' }
         }
         return null
       },
       start(_context, { event }) {
-        return { turn: event.data.turn, calls: new Set(), ids: [] }
+        return { turn: event.data.turn, calls: new Map(), ids: [] }
       },
       update({ state }, { event }) {
         const { data } = event
         if (event.type === 'tool/call') {
-          return { ...state, calls: new Set(state.calls).add(data.callId) }
+          return { ...state, calls: new Map(state.calls).set(data.callId,data.name) }
         }
         const message = data.message
         if (!message || message.isError || !state.calls.has(message.source.callId)) return state
         const result = requestFromBlock(message)
         const id = result?.requestId
-        if (result?.ok !== true || result.kind !== turnKey || result.callId !== message.source.callId
+        const privateView=state.calls.get(message.source.callId)==='vault_private_view'
+        if(privateView && result?.entryId!==null && !/^sec_[0-9a-f]{24}$/.test(result?.entryId))return state
+        if (result?.ok !== true || result.kind !== (privateView?'hybrid-vault-private-view':turnKey) || result.callId !== message.source.callId
           || (result.turn != null && result.turn !== state.turn) || !result.sessionId
           || typeof id !== 'string' || !id || state.ids.some((item) => item.id === id)) return state
-        return { ...state, ids: [...state.ids, { id, sessionId: result.sessionId }] }
+        return { ...state, ids: [...state.ids, { id, sessionId: result.sessionId,privateView,entryId:privateView?result.entryId:null }] }
       },
       buildLocationData({ state }, scope, previous) {
         if (scope !== 'turn' || !state?.ids.length) return null
@@ -1736,8 +1762,8 @@ window.__ModuleLoader__.load({
     // yield a partially redacted message. Offsets refer to the original UTF-16 text.
     function scanShield(text,requestHint='') {
       if (typeof text!=='string') return null
-      const ambiguous={ambiguous:true}
-      if (text.length>131072) return ambiguous
+      const blocked={blocked:true},ambiguous={ambiguous:true}
+      if (text.length>131072) return blocked
       if (!text.trim()) return null
       const ref=/^\[vault:sec_[0-9a-f]{24}\]$/
       const placeholder=/^(?:\$\{[A-Za-z_][\w.-]*\}|\$[A-Za-z_][\w]*|<(?:(?:your[-_])?(?:api[-_]?key|token|password|secret))>|YOUR_(?:API_)?(?:KEY|TOKEN|PASSWORD|SECRET)(?:_HERE)?|\*{3,}|•{3,}|REDACTED)$/i
@@ -1792,6 +1818,91 @@ window.__ModuleLoader__.load({
       }
       const opaque=s=>known.test(s) || /^[a-f0-9]{12,}$/i.test(s) || /[a-z]{19,}/i.test(s) ||
         (s.length>=12 && /\d/.test(s) && /[a-z]/i.test(s))
+      // Whole credentials never contribute titles, endpoints or suggestions. Also
+      // check for repeated fragments outside the ranges being replaced.
+      const parts=new Set()
+      function whole(value,template,title,start,end) {
+        if (value.length>65536 || value.includes('[vault:')) fail()
+        let index=items.findIndex(i=>i.value===value)
+        if(index<0) {
+          if(items.length>=8) fail()
+          const n=items.filter(i=>i.template===template).length
+          index=items.push({template,title:n?`${title} · ${n+1}`:title,value,allowedOrigin:'',category:template==='database-url'?'Database':template==='secret-url'?'URLs':'Keys'})-1
+        } else if(items[index].template!==template) fail()
+        ranges.push({index,start,end,prefix:''})
+      }
+      const pemMarker=/-----[ \t]*(?:BEGIN|END) [A-Z0-9 ]{0,32}PRIVATE KEY/i
+      function pem(value,start,end) {
+        const lines=value.replace(/\r?\n$/,'').split(/\r?\n/)
+        const label=/^-----BEGIN ((?:(?:RSA|EC|DSA|ENCRYPTED|OPENSSH) )?PRIVATE KEY)-----$/.exec(lines.shift())?.[1]
+        if (!label || lines.pop()!==`-----END ${label}-----` || !lines.length || !lines.every(line=>/^[A-Za-z0-9+/]+={0,2}$/.test(line))) fail()
+        const body=lines.join('')
+        if (body.length<16 || !/^[A-Za-z0-9+/]+={0,2}$/.test(body)) fail()
+        parts.add(body)
+        whole(value,label.startsWith('OPENSSH ')?'ssh-key':'private-key',label.startsWith('OPENSSH ')?'SSH Private Key':'Private Key',start,end)
+      }
+      const uriStart=/^(?:https?|postgres(?:ql)?|mysql|mongodb(?:\+srv)?|rediss?):\/\//i
+      const botToken=/^\d{7,12}:[A-Za-z0-9_-]{30,}$/
+      function specialized(value,name,start,end) {
+        if(ref.test(value)||placeholder.test(value))return false
+        if(botToken.test(value)) {
+          whole(value,'bot-token','Telegram Bot Token',start,end);return true
+        }
+        if(/^(?:[\w.-]+[_-])?(?:oauth[_-]?token|refresh[_-]?token)$/i.test(name)) {
+          if(!/^[A-Za-z0-9._~+\/-]{12,}={0,3}$/.test(value))fail()
+          whole(value,'oauth-token','OAuth Token',start,end);return true
+        }
+        if(/^https:\/\//i.test(value) && (/(?:^|[_-])webhook(?:[_-]?url)?$/i.test(name) || /^https:\/\/(?:hooks\.slack\.com\/services\/|(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/)/i.test(value))) {
+          if(/[\s<>"'`\\]/.test(value))fail()
+          for(const part of value.slice(8).split(/[\/?&=]/).slice(1))if(part.length>=8)parts.add(part)
+          whole(value,'webhook','Webhook URL',start,end);return true
+        }
+        return false
+      }
+      const uriKey=/^(?:(?:access|refresh|auth|api|id|private)[_-]?)?(?:token|key|password|passwd|secret|auth|authorization|signature|sig|bearer|pwd|code|credential)$/i
+      function sensitiveURI(value) {
+        if (!uriStart.test(value))return false
+        const match=/^([^:]+):\/\/([^/?#]+)([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/.exec(value)
+        if(!match || /[\s"'<>\\`$]|%(?![\da-f]{2})/i.test(value))fail()
+        const [,scheme,host,path,query='',fragment]=match
+        const db=!/^https?$/i.test(scheme)
+        const secrets=[]
+        if (host.includes('@')) {
+          const user=/^([^@]*):([^@]+)@[^@]+$/.exec(host)
+          if (!user) fail()
+          secrets.push(user[2])
+        }
+        for (const pair of query.split(/[&;]/)) {
+          const pos=pair.indexOf('=')
+          const key=decodeURIComponent(pos<0?pair:pair.slice(0,pos))
+          if(uriKey.test(key)||kindOf(key)||/^(?:client_secret|x-amz-signature|x-goog-signature|access|authkey|pat|jwt|apikey)$/i.test(key)) {
+            if(pos<0 || pos===pair.length-1)fail()
+            secrets.push(pair.slice(pos+1))
+          }
+        }
+        const segments=decodeURIComponent(path).split('/')
+        for(let i=0;i<segments.length;i++) if(uriKey.test(segments[i])) {
+          if(!segments[i+1])fail()
+          secrets.push(segments[++i])
+        }
+        if(!secrets.length) {
+          if (unsafe(value) || unsafe(decodeURIComponent(value)) || segments.some(opaque)) fail()
+          return false
+        }
+        if (fragment!==undefined || secrets.length>8 || known.test(host.split('@').at(-1))) fail()
+        for(const s of secrets) {
+          const decoded=decodeURIComponent(s)
+          if (!decoded || placeholder.test(decoded) || /[\p{C}]/u.test(decoded))fail()
+          parts.add(s);parts.add(decoded)
+        }
+        return db?'database-url':'secret-url'
+      }
+      function protectURI(value,start,end) {
+        const template=sensitiveURI(value)
+        if(!template)return false
+        whole(value,template,template==='database-url'?'Database Connection':'Secret URL',start,end)
+        return true
+      }
       function httpsOrigin(url) {
         if (url===undefined) return ''
         if (typeof url!=='string' || url.length>2048 || unsafe(url)) fail()
@@ -1877,7 +1988,11 @@ window.__ModuleLoader__.load({
             if (!array && name.toLowerCase()==='mcpservers') context={servers:true}
             else if (!array && (ctx.servers || Object.hasOwn(node,'headers') || Object.hasOwn(node,'env'))) {
               if (node.url!==undefined && node.serverUrl!==undefined) httpsOrigin(node.serverUrl)
-              context={mcp:true,name:ctx.servers?name:'',origin:httpsOrigin(node.url ?? node.serverUrl)}
+              const url=node.url ?? node.serverUrl
+              if (typeof url==='string' && sensitiveURI(url)) {
+                if (node.headers || node.env || node.command || node.args || (node.url && node.serverUrl)) fail()
+                context={mcp:true}
+              } else context={mcp:true,name:ctx.servers?name:'',origin:httpsOrigin(url)}
             }
             if (raw.slice(token.lastIndex).trimStart()[0]===(array?']':'}')) {next();return}
             for(let i=0;;i++) {
@@ -1894,19 +2009,91 @@ window.__ModuleLoader__.load({
           }
           if (kind && typeof node!=='string') fail()
           if (typeof node!=='string') return
-          if (kind) add(node,kind,name,t.start+1,t.end-1,'',ctx)
+          if (pemMarker.test(node)) pem(node,t.start+1,t.end-1)
+          else if (specialized(node,name,t.start+1,t.end-1) || protectURI(node,t.start+1,t.end-1)) return
+          else if (kind) add(node,kind,name,t.start+1,t.end-1,'',ctx)
           else if (unsafe(node) || (name.toLowerCase()==='key' && node.length>=16)) fail()
           else residual.push(node)
         }
         walk(doc,'',{},0)
       }
+      // Deliberately narrow command grammar, no shell execution or expansion.
+      // Quoted headers can appear before or after a single HTTP endpoint.
+      const flag=/(?:^|\s)(?:--(?:header|token|access-token|api-key|password|secret|auth)|-H)(?:[=\s"']|$)/i
+      function command(line,start) {
+        if (!flag.test(line))return false
+        const prefix=/^(?:(?:[\w.-]+[ \t]+)?mcp[ \t]+(?:add|connect)|npx[ \t]+(?:-y[ \t]+)?mcp-remote)[ \t]+/i.exec(line)
+        if (!prefix)fail()
+        if (/[`$;|<>\\&]/.test(line))fail()
+        const args=/[ \t]*(--[\w-]+=)?(?:"([^"\r\n]*)"|'([^'\r\n]*)'|([^\s"']+))(?=[ \t]|$)/gy
+        const words=[]
+        args.lastIndex=prefix[0].length
+        while(args.lastIndex<line.length) {
+          const m=args.exec(line)
+          if(!m || words.length>64)fail()
+          if(m[1])words.push({value:m[1].slice(0,-1)})
+          const value=m[2]??m[3]??m[4]
+          words.push({value,pos:start+args.lastIndex-value.length-(m[4]===undefined?1:0)})
+        }
+        let url,alias='',origin=''
+        const fields=[]
+        for(let i=0;i<words.length;i++) {
+          const {value}=words[i]
+          if(value==='--header'||value==='-H') {
+            const h=words[++i],m=/^(Authorization|x-api-key)[ \t]*:[ \t]*(.+)$/i.exec(h?.value||'')
+            if(!m || !Number.isInteger(h.pos))fail()
+            fields.push({name:m[1],data:m[2],pos:h.pos+h.value.length-m[2].length})
+          } else if(value==='--token'||value==='--access-token'||value==='--api-key') {
+            const v=words[++i]
+            if(!Number.isInteger(v?.pos) || v.value.startsWith('-'))fail()
+            fields.push({name:'token',data:v.value,pos:v.pos})
+          } else if(value==='--transport'||value==='--scope'||value==='-s') {
+            if(!/^(?:http|streamable-http|local|user|project)$/.test(words[++i]?.value||''))fail()
+          } else if(/^https:\/\//i.test(value)&&!url) {
+            url=value; origin=httpsOrigin(value)
+          } else if(!alias && /^[a-z][a-z0-9_-]{0,31}$/i.test(value) && !opaque(value)) alias=value
+          else fail()
+        }
+        if(!url || !fields.length)fail()
+        const first=ranges.length,ctx={origin,name:alias,mcp:true}
+        for(const f of fields)add(f.data,kindOf(f.name),f.name,f.pos,f.pos+f.data.length,'',ctx)
+        if(fields.length===1 && fields[0].name!=='token')suggestServer({url,headers:{[fields[0].name]:fields[0].data}},ctx,first)
+        return true
+      }
       function linePart(raw,offset) {
-        for (const match of raw.matchAll(/[^\r\n]+/g)) {
+        let skip=0
+        // Keep source offsets exact. Only CLI whitespace continuations are allowed.
+        const joined=raw.replace(/[ \t]\\\r?\n/g,s=>' '.repeat(s.length))
+        for (const match of joined.matchAll(/[^\r\n]+/g)) {
+          if(match.index<skip)continue
           const line=match[0].trim()
           if (!line) continue
           const start=offset+match.index+match[0].indexOf(line)
+          if (pemMarker.test(line)) {
+            const m=/^(?:(?:export[ \t]+)?[\w.-]+[ \t]*=[ \t]*(["']))?(-----BEGIN [A-Z0-9 ]{0,32}PRIVATE KEY-----)$/.exec(line)
+            if (!m)fail()
+            const pos=start-offset+line.length-m[2].length
+            const marker=m[2].replace('BEGIN','END'),end=raw.indexOf(marker,pos+m[2].length)
+            if(end===-1)fail()
+            const to=end+marker.length
+            skip=to+(m[1]?1:0)
+            if ((m[1] && raw[to]!==m[1]) || (skip<raw.length && !/^[ \t]*(?:\r?\n|$)/.test(raw.slice(skip))))fail()
+            pem(raw.slice(pos,to),offset+pos,offset+to)
+            continue
+          }
+          if(command(line,start))continue
+          if (raw.slice(start-offset,start-offset+line.length)!==line)fail()
           const assignment=/^(?:export[ \t]+)?([\w.-]+)[ \t]*[:=][ \t]*(.*)$/i.exec(line)
           const name=assignment?.[1]||'',kind=kindOf(name)
+          const rhs=assignment && !uriStart.test(line)?assignment[2]:line
+          const quoted=/^["']/.test(rhs) && rhs[0]===rhs.at(-1)
+          const candidate=quoted?rhs.slice(1,-1):rhs
+          const pos=start+line.length-rhs.length+Number(quoted)
+          if(specialized(line,'',start,start+line.length) || specialized(candidate,name,pos,pos+candidate.length) || protectURI(candidate,pos,pos+candidate.length))continue
+          if(!uriStart.test(candidate) && !kind) {
+            const urls=[...line.matchAll(/\b(?:https?|postgres(?:ql)?|mysql|mongodb(?:\+srv)?|rediss?):\/\/[^\s"'<>`]+/gi)]
+            if (urls.some(u=>sensitiveURI(u[0])))fail()
+          }
           if (kind) {
             let value=assignment[2],pos=start+line.length-value.length
             // Quoted dotenv values are accepted only when no escaping, interpolation
@@ -1939,7 +2126,7 @@ window.__ModuleLoader__.load({
         // Includes decoded JSON scalar/key copies as well as unchanged raw text.
         // Refuse the entire paste on a stray copy, even if the primary field is safe.
         const rest=[...chunks.filter(s=>typeof s==='string'),...residual,...items.flatMap(i=>[i.title,i.category,i.allowedOrigin,i.template])].join('\0')
-        if (items.some(i=>rest.includes(i.value))) fail()
+        if (items.some(i=>rest.includes(i.value)) || [...parts].some(fragment=>rest.includes(fragment))) fail()
         const count=items.length
         const suggestions=items.map((_,index)=>{
           const occurrences=ranges.filter(r=>r.index===index)
@@ -1954,7 +2141,11 @@ window.__ModuleLoader__.load({
           if (!Array.isArray(refs) || refs.length!==count || Array.from(refs).some(s=>typeof s!=='string' || !ref.test(s))) throw new Error('Invalid Vault references')
           return chunks.map(x=>typeof x==='number'?refs[x]:x).join('')
         }}
-      } catch {return ambiguous}
+      } catch {
+        // warn=false may allow a single low-confidence value, never a partial save.
+        if(!items.length && /^\s*(?:[\w.-]+[ \t]*[:=][ \t]*|Bearer[ \t]+)[a-z0-9_.-]{1,11}\s*$/i.test(text))return ambiguous
+        return blocked
+      }
     }
     const shieldUiText = {
       ru: {
@@ -1968,7 +2159,7 @@ window.__ModuleLoader__.load({
         warnHint:'Если Shield не уверен, вставка остановится.',
         warnOff:'При сомнении Shield вставит текст без замены.',
         changed:'Сохранено', settingsError:'Не удалось сохранить настройки Shield.',
-        saved:'Сохранено в Vault', replace:'Новое значение (пусто — оставить текущее)',
+        saved:'Сохранено в Vault', reused:'Уже в Vault', replace:'Новое значение (пусто — оставить текущее)',
         publicTitle:'Название видно агенту. Не включайте в него секрет.',
         confirm:'Удалить запись из Vault? Ссылки на неё перестанут работать. Удаление не отзывает ключ на сервере.',
         locked:'Разблокируйте Vault, чтобы продолжить.',
@@ -1993,7 +2184,7 @@ window.__ModuleLoader__.load({
         warnHint:'Shield stops the paste if detection is uncertain.',
         warnOff:'Uncertain matches enter the draft unmasked.',
         changed:'Saved', settingsError:'Could not save Shield settings.',
-        saved:'Saved in Vault', replace:'New value (leave empty to keep the current value)',
+        saved:'Saved in Vault', reused:'Already in Vault', replace:'New value (leave empty to keep the current value)',
         publicTitle:'The agent can see the name. Never put a secret in it.',
         confirm:'Delete this Vault entry? Its references will stop working. This does not revoke the key on the server.',
         locked:'Unlock Vault to continue.',
@@ -2142,9 +2333,10 @@ window.__ModuleLoader__.load({
 
     function ShieldReceipt(props) {
       const {id,revision}=props.entry
-      return h(ShieldReceiptBody,{...props,key:`${id}:${revision}`})
+      const first=React.useRef({id,revision})
+      return h(ShieldReceiptBody,{...props,key:`${id}:${revision}`,animate:first.current.id===id && first.current.revision===revision && !props.entry.reused})
     }
-    function ShieldReceiptBody({api,t,entry,onChange,onRemove,onClose}) {
+    function ShieldReceiptBody({api,t,entry,onChange,onRemove,onClose,animate}) {
       const l=shieldUiLocale(t)
       const [mode,setMode]=React.useState('')
       const [locked,setLocked]=React.useState(null)
@@ -2237,8 +2429,12 @@ window.__ModuleLoader__.load({
       const changed=title.trim()!==entry.title || !!value
       return h('section',{className:'hv_receipt','aria-busy':!!busy},
         h('strong',{title:entry.title},entry.title),h('code',null,entry.mask),
-        h('span',{className:'hv_notice',role:'status'},'✓ ',l.saved),
+        h('span',{className:'hv_notice hv_saved_badge',role:'status'},
+          h('svg',{width:16,height:16,viewBox:'0 0 20 20',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
+            h('circle',{cx:10,cy:10,r:8,opacity:0.45}),
+            h('path',{className:animate?'hv_saved_check':undefined,pathLength:1,d:'M6 10l2.5 2.5L14 7'})),entry.reused?l.reused:l.saved),
         !mode && h('div',{className:'hv_bar'},
+          h(PrivateView,{api,t,id:entry.id}),
           entry.template==='api-key' && h(McpConnect,{api,t,id:entry.id,suggestion:entry.suggestion,onChanged:credentialChanged}),
           entry.template==='api-key' && !entry.suggestion && h(CredentialControl,{api,t,id:entry.id,onChanged:credentialChanged}),
           button(t('edit'),'edit','small'),button(t('remove'),'delete','small danger'),
@@ -2249,14 +2445,14 @@ window.__ModuleLoader__.load({
           if (!busy && e.key==='Escape') {e.preventDefault();close()}
         },onPaste:e=>e.stopPropagation()},
           checking?h('div',{role:'status'},t('working')):locked?h(InlineUnlock,{api,t,onUnlocked:()=>{setLocked(null);setError('')},onCancel:close})
-          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},l.confirm),
+          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},entry.reused?(t.locale().toLowerCase().startsWith('ru')?'Это существующая запись, а не новая копия. ':'This is an existing entry, not a new copy. '):'',l.confirm),
             h('div',{className:'hv_bar'},button(t('remove'),'confirm','danger'),cancel))
           :h('form',{className:'hv_form',autoComplete:'off',onSubmit:e=>{
             e.preventDefault();e.stopPropagation()
             if (title.trim() && changed && (!value || value.trim())) void act('save')
           }},field(t('fieldTitle'),title,setTitle,{maxLength:120,required:true,disabled:!!busy}),
             h('p',{className:'hv_note'},l.publicTitle),
-            field(l.replace,value,setValue,{sensitive:true,disabled:!!busy,maxLength:65536}),
+            field(l.replace,value,setValue,{sensitive:true,multiline:['ssh-key','private-key'].includes(entry.template),disabled:!!busy,maxLength:65536}),
             h('div',{className:'hv_bar'},h('button',{type:'submit',className:'hv_btn primary',
               disabled:!!busy || !title.trim() || !changed || (!!value && !value.trim())},t(busy?'working':'save')),cancel))))
     }
@@ -2618,6 +2814,159 @@ window.__ModuleLoader__.load({
             h('div',{className:'hv_bar'},button(l.open,()=>plan(candidate,false),'primary',!!problem)))),
         !busy && !locked && !intent && button(l.refresh,()=>void perform(),'small'))
     }
+    const privateViewCSS=`
+      .hv_saved_badge { display:inline-flex;align-items:center;gap:5px; }
+      @keyframes hv_draw_tick { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }
+      @media (prefers-reduced-motion:no-preference) {
+        .hv_saved_check { stroke-dasharray:1;animation:hv_draw_tick 480ms ease-out 1; }
+      }
+      .hv_private_eye { display:inline-flex;align-items:center;justify-content:center;gap:5px; }
+      .hv_private_dialog .hv_private_value { white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;min-height:4em;max-height:30vh;font:13px/1.5 var(--ds-font-family-code,monospace); }
+      .hv_private_dialog .hv_private_value[hidden] {display:none;}
+    `
+    const privateText={
+      ru:{open:'Личный просмотр',show:'Показать на 15 с',field:'Поле',note:'Значение отобразится на экране, но не отправится в чат.',
+        record:'Запись',choose:'Выберите запись',empty:'В хранилище нет записей.',
+        failed:'Не удалось открыть поле. Проверьте запись в Vault.',stale:'Запись изменилась. Откройте её заново.',closed:'Закрыть'},
+      en:{open:'Private view',show:'Show for 15 s',field:'Field',note:'The value appears on screen but is not sent to chat.',
+        record:'Entry',choose:'Choose an entry',empty:'No entries in Vault.',
+        failed:'Could not open this field. Check the entry in Vault.',stale:'Entry changed. Open it again.',closed:'Close'},
+    }
+    function privateClick(event) {
+      return event?.isTrusted===true && event.type==='click' && event.nativeEvent?.isTrusted!==false
+    }
+    function privateEntry(entries,id) {
+      const entry=entries.find(e=>e.id===id)
+      if (!entry || !Number.isSafeInteger(entry.revision) || !Array.isArray(entry.fields) || !entry.fields.length) throw Error('Unavailable')
+      return {id,title:entry.title,revision:entry.revision,fields:entry.fields.map(({name,label})=>({name,label}))}
+    }
+    // Return only a decision. A field value never travels through chat state, callbacks or logs.
+    async function privateAction(event,action,api,entry,name,current,field,write) {
+      if (!privateClick(event) || !current() || !entry?.fields.some(f=>f.name===name) || !['show','copy'].includes(action)) return 'ignored'
+      const state=await api.status()
+      if (!current()) return 'ignored'
+      if (!state?.unlocked) return 'locked'
+      const item=await api.reveal(entry.id,name,entry.revision)
+      if (!current()) return 'ignored'
+      if (item?.revision!==entry.revision || typeof item.value!=='string') return 'stale'
+      const fresh=await api.status()
+      if (!current()) return 'ignored'
+      if (!fresh?.unlocked || fresh.vaultId!==state.vaultId || fresh.accessEpoch!==state.accessEpoch) return 'locked'
+      if (fresh.openRevision!==state.openRevision) return 'stale'
+      if (action==='show') {field.value=item.value;return 'shown'}
+      await write(item.value,fresh.clipboardSeconds)
+      return 'copied'
+    }
+    function PrivateView(props) {
+      return h(PrivateViewBody,{...props,key:props.id})
+    }
+    function PrivateViewBody({api,t,id,onClose,caption}) {
+      const l=privateText[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const [opened,setOpened]=React.useState(false),[entry,setEntry]=React.useState(null)
+      const [choices,setChoices]=React.useState(null)
+      const [locked,setLocked]=React.useState(false),[busy,setBusy]=React.useState(false)
+      const [name,setName]=React.useState(''),[shown,setShown]=React.useState(false)
+      const [error,setError]=React.useState(''),[notice,setNotice]=React.useState('')
+      const dialog=React.useRef(null),field=React.useRef(null),timer=React.useRef(null)
+      const sequence=React.useRef(0),working=React.useRef(false)
+      function hide() {
+        ++sequence.current;clearTimeout(timer.current)
+        if(field.current)field.current.value=''
+        working.current=false;setBusy(false);setShown(false);setNotice('')
+      }
+      function close(){hide();setEntry(null);setChoices(null);setName('');setError('');setLocked(false);setOpened(false);onClose?.()}
+      function requireUnlock(){hide();setEntry(null);setChoices(null);setName('');setError('');setLocked(true)}
+      function choose(meta){hide();setError('');setEntry(meta);setName(meta?.fields[0].name??'')}
+      async function load() {
+        hide();setLocked(false);setError('')
+        const check=sequence.current
+        try {
+          const state=await api.status()
+          if(check!==sequence.current)return
+          if(!state?.unlocked)return requireUnlock()
+          const {entries}=await api.list()
+          if(check!==sequence.current)return
+          if(id==null)setChoices(entries.map(e=>privateEntry([e],e.id)))
+          else choose(privateEntry(entries,id))
+        } catch { if(check===sequence.current)setError(l.failed) }
+      }
+      React.useLayoutEffect(()=>{
+        if(!opened)return
+        const node=dialog.current
+        try {node.showModal()} catch {setOpened(false);setError(l.failed);return}
+        void load()
+        const clear=()=>{if(field.current)hide()}
+        window.addEventListener('blur',clear)
+        document.addEventListener('visibilitychange',clear)
+        return ()=>{
+          ++sequence.current;clearTimeout(timer.current);working.current=false
+          window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear)
+          if(field.current)field.current.value=''
+          if(node.open)node.close()
+        }
+      },[opened,api,id])
+      React.useEffect(()=>{
+        if(!opened || (!entry && !choices))return
+        let live=true,watch
+        async function poll(){
+          const state=await api.status().catch(()=>null)
+          if(!live)return
+          if(!state?.unlocked)return requireUnlock()
+          watch=setTimeout(poll,750)
+        }
+        watch=setTimeout(poll,750)
+        return ()=>{live=false;clearTimeout(watch)}
+      },[api,opened,entry,choices])
+      async function act(event,action) {
+        if(!privateClick(event)||working.current||!field.current||!entry)return
+        hide();setError('');working.current=true;setBusy(true)
+        const check=sequence.current
+        const current=()=>check===sequence.current && dialog.current?.open && !!field.current && !document.hidden && document.hasFocus()
+        async function copy(value,seconds){
+          await navigator.clipboard.writeText(value)
+          const failed=()=>{if(current())setError(t('clipFailed'))}
+          void scheduleClear(value,seconds,failed).catch(failed)
+        }
+        try {
+          const result=await privateAction(event,action,api,entry,name,current,field.current,copy)
+          if(!current())return
+          if(result==='locked')return requireUnlock()
+          if(result==='stale'){hide();setEntry(null);setChoices(null);setError(l.stale);return}
+          if(result==='shown'){setShown(true);timer.current=setTimeout(hide,15000)}
+          if(result==='copied')setNotice(t('copied'))
+        } catch {if(current()){hide();setError(action==='copy'?t('copyError'):l.failed)}}
+        finally {if(check===sequence.current){working.current=false;setBusy(false)}}
+      }
+      const stop=e=>e.stopPropagation()
+      const block=e=>{e.preventDefault();e.stopPropagation()}
+      return h(React.Fragment,null,
+        h('button',{type:'button',className:'hv_btn small hv_private_eye',title:l.open,'aria-label':l.open,'aria-haspopup':'dialog',
+          onClick:e=>{if(privateClick(e)){setError('');setOpened(true)}}},
+          h('svg',{width:18,height:18,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,'aria-hidden':true},
+            h('path',{d:'M2 12Q12 -3 22 12Q12 27 2 12Z'}),h('circle',{cx:12,cy:12,r:3})),caption||null),
+        !opened && errorBox(error),
+        opened && h('dialog',{className:'hv_setup_dialog hv_private_dialog',ref:dialog,'aria-label':l.open,
+          onCancel:e=>{block(e);close()},onKeyDown:stop,onKeyUp:stop,onPaste:stop,onCopy:block,onCut:block,onDragStart:block},
+          h('div',{className:'hv_card'},h('div',{className:'hv_line'},h('strong',null,l.open),
+            h('button',{type:'button',className:'hv_btn small',onClick:close},l.closed)),
+            errorBox(error),notice&&h('p',{className:'hv_notice',role:'status'},notice),
+            choices && (choices.length?h('label',{className:'hv_field'},l.record,
+              h('select',{className:'hv_input',disabled:busy,value:entry?.id??'',onChange:e=>choose(choices.find(item=>item.id===e.target.value)??null)},
+                h('option',{value:'',disabled:true},l.choose),
+                choices.map(item=>h('option',{key:item.id,value:item.id},`${item.title} · ${item.id.slice(-6)}`))))
+              :h('p',{className:'hv_note'},l.empty)),
+            locked?h(InlineUnlock,{api,t,onUnlocked:()=>void load(),onCancel:close})
+            :entry?h(React.Fragment,null,
+              !choices && h('bdi',null,entry.title),h('p',{className:'hv_note',role:'status'},shown?(t.locale().toLowerCase().startsWith('ru')?'Показано на 15 с':'Visible for 15 s'):l.note),
+              h('label',{className:'hv_field'},l.field,h('select',{className:'hv_input',disabled:busy,value:name,
+                onChange:e=>{hide();setError('');setName(e.target.value)}},entry.fields.map(f=>h('option',{key:f.name,value:f.name},fieldLabel(t,f))))),
+              h('textarea',{ref:field,hidden:!shown,readOnly:true,spellCheck:false,autoComplete:'off',form:'',translate:'no',
+                className:'hv_area hv_private_value','aria-label':fieldLabel(t,entry.fields.find(f=>f.name===name))}),
+              h('div',{className:'hv_bar'},
+                h('button',{type:'button',className:'hv_btn primary',disabled:busy,onClick:e=>shown?hide():void act(e,'show')},shown?t('hide'):l.show),
+                h('button',{type:'button',className:'hv_btn',disabled:busy,onClick:e=>void act(e,'copy')},t('copy'))))
+            :!error&&!choices&&h('p',{role:'status'},t('loading')))))
+    }
     // SHIELD_SOURCE_END
     const shieldMessages={
       ru:{active:'Проверка вставок включена',auto:'Автосохранение секретов включено',hint:'Отключить: Настройки Vault → Vault Shield',loading:'Проверяю состояние защиты. Не вставляйте секреты.',
@@ -2703,7 +3052,8 @@ window.__ModuleLoader__.load({
             job.editor.getClientRects().length>0 && job.scope.contains(root.current) && job.scope.contains(job.editor) &&
             actions.current===job.actions && api.shieldSnapshot()?.enabled && job.editor.isConnected && root.current.ownerDocument===job.editor.ownerDocument)
           if (!live.current) return
-          setRows(old=>[...result.entries.map((entry,i)=>({...entry,missed:!result.inserted,template:job.found.items[i].template,suggestion:job.found.suggestions?.[i]})),...old].slice(0,24))
+          const incoming=result.entries.map((entry,i)=>({...entry,missed:!result.inserted,template:job.found.items[i].template,suggestion:job.found.suggestions?.[i]}))
+          setRows(old=>[...incoming,...old.filter(r=>!incoming.some(e=>e.id===r.id))].slice(0,24))
           setMessage(result.inserted?'saved':'changed')
         } catch {if(live.current)setMessage('failed')}
         finally {busy.current=false}
@@ -2774,12 +3124,20 @@ window.__ModuleLoader__.load({
           onRemove:()=>{setRows(prev=>prev.filter(r=>r.id!==entry.id));setMessage('deleted')}}),
           entry.missed && h('button',{type:'button',className:'hv_btn',onClick:()=>insert(entry)},l.retry))))
     }
+    function PrivateCard({api,t,id}) {
+      const [closed,setClosed]=React.useState(false)
+      if(closed)return null
+      const ru=t.locale().toLowerCase().startsWith('ru')
+      return h('section',{className:'hv_receipt'},h('strong',null,t('privateTitle'),id?' · …'+id.slice(-6):''),h('code',null,'••••••••'),
+        h(PrivateView,{api,t,id,caption:id?(ru?'Открыть':'Open'):(ru?'Выбрать запись':'Choose entry')}),h('button',{type:'button',className:'hv_btn small',onClick:()=>setClosed(true)},ru?'Закрыть':'Close'),
+        h('div',{className:'hv_hint hv_note'},t('privateHint')))
+    }
     function RequestTail({ api, t, sessionId, turn, useChat }) {
       const ids = turn.data.get(turnKey)
       const latest = useChat(snapshot => snapshot.timeline.turnOrder.at(-1) === turn.turn)
       if (!sessionId || !ids?.length) return null
-      return h(React.Fragment, null, ids.filter((entry) => entry.sessionId === sessionId).map(({ id }) =>
-        h(RequestCard, { key: `${sessionId}:${id}`, api, t, id, sessionId, latest })))
+      return h(React.Fragment, null, ids.filter((entry) => entry.sessionId === sessionId).map(({ id,privateView,entryId }) =>
+        privateView?h(PrivateCard,{key:`${sessionId}:${id}`,api,t,id:entryId}):h(RequestCard, { key: `${sessionId}:${id}`, api, t, id, sessionId, latest })))
     }
 
     return {
@@ -2787,7 +3145,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         const style = document.createElement('style')
         style.dataset.plugin = 'hybrid-vault'
-        style.textContent = CSS
+        style.textContent = CSS+privateViewCSS
         document.head.appendChild(style)
         ctx.effect(() => () => style.remove())
 
@@ -2810,7 +3168,7 @@ window.__ModuleLoader__.load({
         },AccessDock))
 
         ctx.slots.inject('conversation.input.dock',()=>ctx.slots.register({
-          name:'conversation.input.dock',id:'hybrid-vault-shield-service-names',order:31,
+          name:'conversation.input.dock',id:'hybrid-vault-shield-010-private',order:31,
           inject:()=>({api,t}),
         },ShieldDock))
 

@@ -34,7 +34,7 @@ async function roundtrip(t,device) {
   assert.equal(api.status().touchId,false)
   assert.equal(api.status().touchAvailable,true)
   await assert.rejects(api.touchAccess('enable'))
-  api.unlock(password)
+  await api.unlock(password)
   const enrolled=await api.touchAccess('enable')
   assert.equal(enrolled.touchId,true)
   assert.equal('blob' in enrolled || 'raw' in enrolled,false)
@@ -43,13 +43,13 @@ async function roundtrip(t,device) {
   assert.equal(api.status().unlocked,false)
   await assert.rejects(api.touchAccess('disable'))
   assert.equal((await api.touchAccess('unlock')).unlocked,true)
-  assert.equal(api.reveal({id:entry.id,field:'apiKey'}).value,'temporary-only')
+  assert.equal(api.reveal({id:entry.id,field:'apiKey',revision:entry.revision}).value,'temporary-only')
   restart()
   backend.touch={available:false}
   await assert.rejects(api.touchAccess('unlock'))
-  api.unlock(password)
+  await api.unlock(password)
   assert.equal((await api.touchAccess('disable')).touchId,false)
-  restart(); api.unlock(password)
+  restart(); await api.unlock(password)
   assert.equal(api.list().entries.length,1)
 }
 test('Touch ID: owner, locked append, restart, password recovery without sensor',async t=>{
@@ -81,6 +81,6 @@ test('Touch ID: cancellation, concurrent access, late completion and wrong key f
   api.lock(); const late=randomBytes(32); release({raw:late})
   await assert.rejects(pending); assert.ok(late.every(x=>x===0))
   assert.equal(api.status().unlocked,false); assert.equal(snapshot(),before)
-  api.unlock(password)
+  await api.unlock(password)
 })
 if (process.env.HV_TEST_LOCAL_SENSOR==='1') test('local Touch ID hardware roundtrip',t=>roundtrip(t,touch))

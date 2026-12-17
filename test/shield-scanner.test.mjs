@@ -10,8 +10,8 @@ const refs=Array.from({length:8},(_,i)=>`[vault:sec_${String(i+1).padStart(24,'0
 const mcp=(headers,more={},name='notion')=>JSON.stringify({mcpServers:{[name]:{url:'https://mcp.example.invalid:8443/mcp',headers,...more}}},null,2)
 function blocked(input) {
   const result=scan(input)
-  assert.equal(result?.ambiguous,true)
-  assert.equal(JSON.stringify(result),'{"ambiguous":true}')
+  assert.equal(result?.blocked===true || result?.ambiguous===true,true)
+  assert.match(JSON.stringify(result),/^\{"(?:ambiguous|blocked)":true\}$/)
 }
 test('original synthetic MCP scenario and structured ordinary key/value data',()=>{
   const raw='{"mcpServers":{"demo":{"url":"https://example.invalid/mcp","headers":{"Authorization":"Bearer demo_example_token_123456"}}}}'
@@ -81,7 +81,7 @@ test('unknowns and duplicates fail closed, including escaped copies and partial 
     mcp({Authorization:'Bearer '+a},{note:a}),mcp({Authorization:'Bearer '+a},{note:a}).replace('"note": "s','"note": "\\u0073'),
     mcp({Authorization:'Bearer '+a},{},a),`{"token":"${a}","to\\u006ben":"${b}"}`,`{"token":"${a}","TOKEN":"${b}"}`,
     `{"token":"${a}",`, `TOKEN=${a}\nPASSWORD=abc`, `TOKEN=${a}\n# ${a}`, `TOKEN=${a}\nAPI_KEY="${b}`, `token=${a} # note`,
-    `postgres://user:${b}@example.invalid`, `-----BEGIN PRIVATE KEY-----\n${a}`, `Bearer ${a} and ${b}`, 'PASSWORD=abc', 'a'.repeat(131073)]) blocked(input)
+    `postgres://user:${b}@example.invalid trailing`, `-----BEGIN PRIVATE KEY-----\n${a}`, `Bearer ${a} and ${b}`, 'PASSWORD=abc', 'a'.repeat(131073)]) blocked(input)
 })
 test('ordinary text, public IDs, placeholders, and already-protected credentials pass unchanged',()=>{
   for(const input of ['','Discussion about passwords','https://example.invalid/mcp','port=123', '8b3c5973-1234-4492-bfc1-24048d54ad21',

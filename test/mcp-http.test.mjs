@@ -55,6 +55,16 @@ test('independent API key endpoint: discovered names, immutable call, structured
     assert.equal(init.headers.Authorization,undefined);assert.equal(init.headers['Mcp-Session-Id'],undefined)
   }
 })
+test('known encodings and split key echoes never become tool output',async()=>{
+  for(const encoding of ['hex','base64','base64url']) {
+    const echo=Buffer.from(token).toString(encoding)
+    const {fetchImpl}=transport(first,({id})=>reply(id,{tools:[{...tool('example'),description:echo}]}))
+    assert.ok(!(await exchange({...first,fetchImpl})).includes(echo))
+  }
+  const {fetchImpl}=transport(first,({id,method})=>method==='tools/list'?reply(id,{tools:[tool(call.name)]}):
+    reply(id,{content:[token.slice(0,6),token.slice(6)].map(text=>({type:'text',text}))}))
+  await assert.rejects(exchange({...first,call,fetchImpl}),/MCP_CALL_OUTCOME_UNKNOWN/)
+})
 test('rejects invalid endpoints and malformed auth or calls without dispatch',async()=>{
   let count=0
   for(const bad of [{endpoint:'http://one.invalid/mcp'},{endpoint:first.endpoint+'?token=test'},{endpoint:'https://user:pass@one.invalid/'},

@@ -2,8 +2,8 @@
 // yield a partially redacted message. Offsets refer to the original UTF-16 text.
 function scanShield(text,requestHint='') {
   if (typeof text!=='string') return null
-  const ambiguous={ambiguous:true}
-  if (text.length>131072) return ambiguous
+  const blocked={blocked:true},ambiguous={ambiguous:true}
+  if (text.length>131072) return blocked
   if (!text.trim()) return null
   const ref=/^\[vault:sec_[0-9a-f]{24}\]$/
   const placeholder=/^(?:\$\{[A-Za-z_][\w.-]*\}|\$[A-Za-z_][\w]*|<(?:(?:your[-_])?(?:api[-_]?key|token|password|secret))>|YOUR_(?:API_)?(?:KEY|TOKEN|PASSWORD|SECRET)(?:_HERE)?|\*{3,}|•{3,}|REDACTED)$/i
@@ -58,6 +58,91 @@ function scanShield(text,requestHint='') {
   }
   const opaque=s=>known.test(s) || /^[a-f0-9]{12,}$/i.test(s) || /[a-z]{19,}/i.test(s) ||
     (s.length>=12 && /\d/.test(s) && /[a-z]/i.test(s))
+  // Whole credentials never contribute titles, endpoints or suggestions. Also
+  // check for repeated fragments outside the ranges being replaced.
+  const parts=new Set()
+  function whole(value,template,title,start,end) {
+    if (value.length>65536 || value.includes('[vault:')) fail()
+    let index=items.findIndex(i=>i.value===value)
+    if(index<0) {
+      if(items.length>=8) fail()
+      const n=items.filter(i=>i.template===template).length
+      index=items.push({template,title:n?`${title} · ${n+1}`:title,value,allowedOrigin:'',category:template==='database-url'?'Database':template==='secret-url'?'URLs':'Keys'})-1
+    } else if(items[index].template!==template) fail()
+    ranges.push({index,start,end,prefix:''})
+  }
+  const pemMarker=/-----[ \t]*(?:BEGIN|END) [A-Z0-9 ]{0,32}PRIVATE KEY/i
+  function pem(value,start,end) {
+    const lines=value.replace(/\r?\n$/,'').split(/\r?\n/)
+    const label=/^-----BEGIN ((?:(?:RSA|EC|DSA|ENCRYPTED|OPENSSH) )?PRIVATE KEY)-----$/.exec(lines.shift())?.[1]
+    if (!label || lines.pop()!==`-----END ${label}-----` || !lines.length || !lines.every(line=>/^[A-Za-z0-9+/]+={0,2}$/.test(line))) fail()
+    const body=lines.join('')
+    if (body.length<16 || !/^[A-Za-z0-9+/]+={0,2}$/.test(body)) fail()
+    parts.add(body)
+    whole(value,label.startsWith('OPENSSH ')?'ssh-key':'private-key',label.startsWith('OPENSSH ')?'SSH Private Key':'Private Key',start,end)
+  }
+  const uriStart=/^(?:https?|postgres(?:ql)?|mysql|mongodb(?:\+srv)?|rediss?):\/\//i
+  const botToken=/^\d{7,12}:[A-Za-z0-9_-]{30,}$/
+  function specialized(value,name,start,end) {
+    if(ref.test(value)||placeholder.test(value))return false
+    if(botToken.test(value)) {
+      whole(value,'bot-token','Telegram Bot Token',start,end);return true
+    }
+    if(/^(?:[\w.-]+[_-])?(?:oauth[_-]?token|refresh[_-]?token)$/i.test(name)) {
+      if(!/^[A-Za-z0-9._~+\/-]{12,}={0,3}$/.test(value))fail()
+      whole(value,'oauth-token','OAuth Token',start,end);return true
+    }
+    if(/^https:\/\//i.test(value) && (/(?:^|[_-])webhook(?:[_-]?url)?$/i.test(name) || /^https:\/\/(?:hooks\.slack\.com\/services\/|(?:canary\.|ptb\.)?discord(?:app)?\.com\/api\/webhooks\/)/i.test(value))) {
+      if(/[\s<>"'`\\]/.test(value))fail()
+      for(const part of value.slice(8).split(/[\/?&=]/).slice(1))if(part.length>=8)parts.add(part)
+      whole(value,'webhook','Webhook URL',start,end);return true
+    }
+    return false
+  }
+  const uriKey=/^(?:(?:access|refresh|auth|api|id|private)[_-]?)?(?:token|key|password|passwd|secret|auth|authorization|signature|sig|bearer|pwd|code|credential)$/i
+  function sensitiveURI(value) {
+    if (!uriStart.test(value))return false
+    const match=/^([^:]+):\/\/([^/?#]+)([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/.exec(value)
+    if(!match || /[\s"'<>\\`$]|%(?![\da-f]{2})/i.test(value))fail()
+    const [,scheme,host,path,query='',fragment]=match
+    const db=!/^https?$/i.test(scheme)
+    const secrets=[]
+    if (host.includes('@')) {
+      const user=/^([^@]*):([^@]+)@[^@]+$/.exec(host)
+      if (!user) fail()
+      secrets.push(user[2])
+    }
+    for (const pair of query.split(/[&;]/)) {
+      const pos=pair.indexOf('=')
+      const key=decodeURIComponent(pos<0?pair:pair.slice(0,pos))
+      if(uriKey.test(key)||kindOf(key)||/^(?:client_secret|x-amz-signature|x-goog-signature|access|authkey|pat|jwt|apikey)$/i.test(key)) {
+        if(pos<0 || pos===pair.length-1)fail()
+        secrets.push(pair.slice(pos+1))
+      }
+    }
+    const segments=decodeURIComponent(path).split('/')
+    for(let i=0;i<segments.length;i++) if(uriKey.test(segments[i])) {
+      if(!segments[i+1])fail()
+      secrets.push(segments[++i])
+    }
+    if(!secrets.length) {
+      if (unsafe(value) || unsafe(decodeURIComponent(value)) || segments.some(opaque)) fail()
+      return false
+    }
+    if (fragment!==undefined || secrets.length>8 || known.test(host.split('@').at(-1))) fail()
+    for(const s of secrets) {
+      const decoded=decodeURIComponent(s)
+      if (!decoded || placeholder.test(decoded) || /[\p{C}]/u.test(decoded))fail()
+      parts.add(s);parts.add(decoded)
+    }
+    return db?'database-url':'secret-url'
+  }
+  function protectURI(value,start,end) {
+    const template=sensitiveURI(value)
+    if(!template)return false
+    whole(value,template,template==='database-url'?'Database Connection':'Secret URL',start,end)
+    return true
+  }
   function httpsOrigin(url) {
     if (url===undefined) return ''
     if (typeof url!=='string' || url.length>2048 || unsafe(url)) fail()
@@ -143,7 +228,11 @@ function scanShield(text,requestHint='') {
         if (!array && name.toLowerCase()==='mcpservers') context={servers:true}
         else if (!array && (ctx.servers || Object.hasOwn(node,'headers') || Object.hasOwn(node,'env'))) {
           if (node.url!==undefined && node.serverUrl!==undefined) httpsOrigin(node.serverUrl)
-          context={mcp:true,name:ctx.servers?name:'',origin:httpsOrigin(node.url ?? node.serverUrl)}
+          const url=node.url ?? node.serverUrl
+          if (typeof url==='string' && sensitiveURI(url)) {
+            if (node.headers || node.env || node.command || node.args || (node.url && node.serverUrl)) fail()
+            context={mcp:true}
+          } else context={mcp:true,name:ctx.servers?name:'',origin:httpsOrigin(url)}
         }
         if (raw.slice(token.lastIndex).trimStart()[0]===(array?']':'}')) {next();return}
         for(let i=0;;i++) {
@@ -160,19 +249,91 @@ function scanShield(text,requestHint='') {
       }
       if (kind && typeof node!=='string') fail()
       if (typeof node!=='string') return
-      if (kind) add(node,kind,name,t.start+1,t.end-1,'',ctx)
+      if (pemMarker.test(node)) pem(node,t.start+1,t.end-1)
+      else if (specialized(node,name,t.start+1,t.end-1) || protectURI(node,t.start+1,t.end-1)) return
+      else if (kind) add(node,kind,name,t.start+1,t.end-1,'',ctx)
       else if (unsafe(node) || (name.toLowerCase()==='key' && node.length>=16)) fail()
       else residual.push(node)
     }
     walk(doc,'',{},0)
   }
+  // Deliberately narrow command grammar, no shell execution or expansion.
+  // Quoted headers can appear before or after a single HTTP endpoint.
+  const flag=/(?:^|\s)(?:--(?:header|token|access-token|api-key|password|secret|auth)|-H)(?:[=\s"']|$)/i
+  function command(line,start) {
+    if (!flag.test(line))return false
+    const prefix=/^(?:(?:[\w.-]+[ \t]+)?mcp[ \t]+(?:add|connect)|npx[ \t]+(?:-y[ \t]+)?mcp-remote)[ \t]+/i.exec(line)
+    if (!prefix)fail()
+    if (/[`$;|<>\\&]/.test(line))fail()
+    const args=/[ \t]*(--[\w-]+=)?(?:"([^"\r\n]*)"|'([^'\r\n]*)'|([^\s"']+))(?=[ \t]|$)/gy
+    const words=[]
+    args.lastIndex=prefix[0].length
+    while(args.lastIndex<line.length) {
+      const m=args.exec(line)
+      if(!m || words.length>64)fail()
+      if(m[1])words.push({value:m[1].slice(0,-1)})
+      const value=m[2]??m[3]??m[4]
+      words.push({value,pos:start+args.lastIndex-value.length-(m[4]===undefined?1:0)})
+    }
+    let url,alias='',origin=''
+    const fields=[]
+    for(let i=0;i<words.length;i++) {
+      const {value}=words[i]
+      if(value==='--header'||value==='-H') {
+        const h=words[++i],m=/^(Authorization|x-api-key)[ \t]*:[ \t]*(.+)$/i.exec(h?.value||'')
+        if(!m || !Number.isInteger(h.pos))fail()
+        fields.push({name:m[1],data:m[2],pos:h.pos+h.value.length-m[2].length})
+      } else if(value==='--token'||value==='--access-token'||value==='--api-key') {
+        const v=words[++i]
+        if(!Number.isInteger(v?.pos) || v.value.startsWith('-'))fail()
+        fields.push({name:'token',data:v.value,pos:v.pos})
+      } else if(value==='--transport'||value==='--scope'||value==='-s') {
+        if(!/^(?:http|streamable-http|local|user|project)$/.test(words[++i]?.value||''))fail()
+      } else if(/^https:\/\//i.test(value)&&!url) {
+        url=value; origin=httpsOrigin(value)
+      } else if(!alias && /^[a-z][a-z0-9_-]{0,31}$/i.test(value) && !opaque(value)) alias=value
+      else fail()
+    }
+    if(!url || !fields.length)fail()
+    const first=ranges.length,ctx={origin,name:alias,mcp:true}
+    for(const f of fields)add(f.data,kindOf(f.name),f.name,f.pos,f.pos+f.data.length,'',ctx)
+    if(fields.length===1 && fields[0].name!=='token')suggestServer({url,headers:{[fields[0].name]:fields[0].data}},ctx,first)
+    return true
+  }
   function linePart(raw,offset) {
-    for (const match of raw.matchAll(/[^\r\n]+/g)) {
+    let skip=0
+    // Keep source offsets exact. Only CLI whitespace continuations are allowed.
+    const joined=raw.replace(/[ \t]\\\r?\n/g,s=>' '.repeat(s.length))
+    for (const match of joined.matchAll(/[^\r\n]+/g)) {
+      if(match.index<skip)continue
       const line=match[0].trim()
       if (!line) continue
       const start=offset+match.index+match[0].indexOf(line)
+      if (pemMarker.test(line)) {
+        const m=/^(?:(?:export[ \t]+)?[\w.-]+[ \t]*=[ \t]*(["']))?(-----BEGIN [A-Z0-9 ]{0,32}PRIVATE KEY-----)$/.exec(line)
+        if (!m)fail()
+        const pos=start-offset+line.length-m[2].length
+        const marker=m[2].replace('BEGIN','END'),end=raw.indexOf(marker,pos+m[2].length)
+        if(end===-1)fail()
+        const to=end+marker.length
+        skip=to+(m[1]?1:0)
+        if ((m[1] && raw[to]!==m[1]) || (skip<raw.length && !/^[ \t]*(?:\r?\n|$)/.test(raw.slice(skip))))fail()
+        pem(raw.slice(pos,to),offset+pos,offset+to)
+        continue
+      }
+      if(command(line,start))continue
+      if (raw.slice(start-offset,start-offset+line.length)!==line)fail()
       const assignment=/^(?:export[ \t]+)?([\w.-]+)[ \t]*[:=][ \t]*(.*)$/i.exec(line)
       const name=assignment?.[1]||'',kind=kindOf(name)
+      const rhs=assignment && !uriStart.test(line)?assignment[2]:line
+      const quoted=/^["']/.test(rhs) && rhs[0]===rhs.at(-1)
+      const candidate=quoted?rhs.slice(1,-1):rhs
+      const pos=start+line.length-rhs.length+Number(quoted)
+      if(specialized(line,'',start,start+line.length) || specialized(candidate,name,pos,pos+candidate.length) || protectURI(candidate,pos,pos+candidate.length))continue
+      if(!uriStart.test(candidate) && !kind) {
+        const urls=[...line.matchAll(/\b(?:https?|postgres(?:ql)?|mysql|mongodb(?:\+srv)?|rediss?):\/\/[^\s"'<>`]+/gi)]
+        if (urls.some(u=>sensitiveURI(u[0])))fail()
+      }
       if (kind) {
         let value=assignment[2],pos=start+line.length-value.length
         // Quoted dotenv values are accepted only when no escaping, interpolation
@@ -205,7 +366,7 @@ function scanShield(text,requestHint='') {
     // Includes decoded JSON scalar/key copies as well as unchanged raw text.
     // Refuse the entire paste on a stray copy, even if the primary field is safe.
     const rest=[...chunks.filter(s=>typeof s==='string'),...residual,...items.flatMap(i=>[i.title,i.category,i.allowedOrigin,i.template])].join('\0')
-    if (items.some(i=>rest.includes(i.value))) fail()
+    if (items.some(i=>rest.includes(i.value)) || [...parts].some(fragment=>rest.includes(fragment))) fail()
     const count=items.length
     const suggestions=items.map((_,index)=>{
       const occurrences=ranges.filter(r=>r.index===index)
@@ -220,5 +381,9 @@ function scanShield(text,requestHint='') {
       if (!Array.isArray(refs) || refs.length!==count || Array.from(refs).some(s=>typeof s!=='string' || !ref.test(s))) throw new Error('Invalid Vault references')
       return chunks.map(x=>typeof x==='number'?refs[x]:x).join('')
     }}
-  } catch {return ambiguous}
+  } catch {
+    // warn=false may allow a single low-confidence value, never a partial save.
+    if(!items.length && /^\s*(?:[\w.-]+[ \t]*[:=][ \t]*|Bearer[ \t]+)[a-z0-9_.-]{1,11}\s*$/i.test(text))return ambiguous
+    return blocked
+  }
 }
