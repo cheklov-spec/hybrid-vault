@@ -4,7 +4,7 @@
   "repository": { "type": "git", "url": "git+https://github.com/cheklov-spec/hybrid-vault.git" },
   "homepage": "https://github.com/cheklov-spec/hybrid-vault#readme",
   "bugs": { "url": "https://github.com/cheklov-spec/hybrid-vault/issues" },
-  "version": "0.10.0-beta.1",
+  "version": "0.10.0",
   "scripts": {
     "test": "node scripts/build-shield.mjs --check && node --check client.js && node --test test/*.test.mjs && node test/smoke.mjs",
     "check:release": "node scripts/check-release.mjs",
@@ -12,9 +12,9 @@
     "prepublishOnly": "npm test && npm run check:release"
   },
   "description": "Built for enterprise teams and individual users of DeepSeek Harness. Vault Shield replaces recognized keys in pasted MCP configurations before you send them to AI.",
-  "keywords": ["deepseek-harness", "dsh", "vault", "credentials", "mcp", "touch-id"],
+  "keywords": ["deepseek-harness", "dsh-plugin", "dsh", "vault", "credentials", "mcp", "touch-id", "security", "secrets", "dlp", "secret-detection"],
   "license": "Apache-2.0",
-  "publishConfig": { "access": "public", "tag": "beta", "registry": "https://registry.npmjs.org/" },
+  "publishConfig": { "access": "public", "tag": "latest", "registry": "https://registry.npmjs.org/" },
   "type": "module",
   "exports": {
     ".": "./index.js",

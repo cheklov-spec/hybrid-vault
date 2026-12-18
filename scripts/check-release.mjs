@@ -5,8 +5,8 @@ import {localHelper} from '../lib/native/verify.js'
 
 const manifest=JSON.parse(readFileSync('package.json','utf8'))
 assert.equal(manifest.name,'hybrid-vault')
-assert.equal(manifest.publishConfig.tag,'beta')
-assert.match(manifest.version,/^\d+\.\d+\.\d+-beta\.\d+$/)
+assert.equal(manifest.publishConfig.tag,'latest')
+assert.match(manifest.version,/^\d+\.\d+\.\d+$/)
 for (const hook of ['preinstall','install','postinstall','prepare']) assert.ok(!manifest.scripts[hook])
 const [pack]=JSON.parse(execFileSync('npm',['pack','--dry-run','--json','--ignore-scripts'],{encoding:'utf8'}))
 const files=new Map(pack.files.map(f=>[f.path,f]))
@@ -18,8 +18,8 @@ for(const language of ['en','ru']){
   const {meta}=JSON.parse(readFileSync(`locale/${language}.json`,'utf8'))
   assert.ok(meta.title && meta.description && (!meta.detail||files.has(meta.detail)))
   const page=readFileSync(language==='en'?'README.md':'README.ru.md','utf8')
-  assert.match(page,/Vault Shield/);assert.match(page,/hybrid-vault@beta/)
-  assert.doesNotMatch(page,/Universal MCP|Универсальн|0\.6\.0-beta/i)
+  assert.match(page,/Vault Shield/);assert.match(page,/dsh plugin --profile web add hybrid-vault/)
+  assert.doesNotMatch(page,/Universal MCP|Универсальн|0\.[69]\.0-beta|hybrid-vault@beta/i)
 }
 for(const [path] of files){
   assert.doesNotMatch(path,/(?:^|\/)(?:\.|node_modules|vault\.json|requests-v2\.json|device-key|audit\.jsonl)|\.(?:bak|hvbackup|tgz|app|p12|pem|key)(?:$|\/)/i)
