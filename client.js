@@ -279,7 +279,7 @@ window.__ModuleLoader__.load({
         activity:null, backup:null, previewBackup:'request', importBackup:'request', setClipboard:'seconds',
         shieldPolicy:null,configureShield:'request',saveShield:'request',editShield:'request',
         credentialStatus:'request',credentialAction:'request',pendingAccess:'request',finishAccess:'request',
-        mcpInfo:'request',mcpConnect:'request',mcpDisconnect:'request',mcpTest:'request',
+        mcpInfo:'request',mcpConnect:'request',mcpDisconnect:'request',
         welcome:null, deferWelcome:null,
         save: 'entry',
         remove: 'request',
@@ -414,7 +414,7 @@ window.__ModuleLoader__.load({
         },
         credentialStatus:request=>call('credentialStatus',request),credentialAction:request=>call('credentialAction',request),
         mcpInfo:request=>call('mcpInfo',request),mcpConnect:request=>call('mcpConnect',request),
-        mcpDisconnect:request=>call('mcpDisconnect',request),mcpTest:request=>call('mcpTest',request),
+        mcpDisconnect:request=>call('mcpDisconnect',request),
         pendingAccess:request=>call('pendingAccess',request),finishAccess:request=>call('finishAccess',request),
         saveShield:request=>call('saveShield',request),
         editShield:request=>call('editShield',request),
@@ -2655,24 +2655,24 @@ window.__ModuleLoader__.load({
         origin:'Разрешённый сервис',nameHint:'1–32 символа: a–z, 0–9, «-», «_». Начните с буквы.',
         urlHint:'HTTPS без пароля, параметров и фрагмента. Не вставляйте ключ в адрес.',
         invalid:'Проверьте имя и HTTPS-адрес.',wrongOrigin:'Адрес не совпадает с сервисом этой записи.',taken:'Имя уже занято.',
-        saved:'Сохранено',test:'Проверить',tested:'Доступных инструментов:',testFailed:'Проверка не удалась. Проверьте адрес и доступ.',
+        saved:'Сохранено',
         approve:'Подключить и разрешить',remove:'Отключить',revoke:'Подтвердить отключение',
         grant:'Сервер получит этот ключ. До отзыва Vault разрешит все вызовы из любых чатов, включая изменения, без повторных вопросов.',
         lease:'После автоблокировки доступ может сохраняться до 8 часов с момента входа. Ручная блокировка завершает сеанс.',
         disconnect:'Отозвать доступ этого подключения? Запись останется в Vault, ключ на сервере не изменится.',
-        linked:'Подключение сохранено. Проверьте доступ.',removed:'Подключение удалено.',failed:'Результат не подтверждён. Обновите список перед повтором.'
+        linked:'Доступ разрешён. Подключение выполняет DSH.',removed:'Подключение удалено.',failed:'Результат не подтверждён. Обновите список перед повтором.'
       },
       en:{
         open:'Connect MCP',close:'Close',refresh:'Refresh',name:'Server name',endpoint:'MCP endpoint',auth:'Authentication',
         origin:'Allowed origin',nameHint:'1–32 characters: a–z, 0–9, “-”, “_”. Start with a letter.',
         urlHint:'HTTPS only. No credentials, query or fragment. Never include a key in the URL.',
         invalid:'Check the name and HTTPS endpoint.',wrongOrigin:'The endpoint does not match the record’s origin.',taken:'Name already in use.',
-        saved:'Saved',test:'Test',tested:'Available tools:',testFailed:'Test failed. Check the endpoint and access.',
+        saved:'Saved',
         approve:'Connect and allow',remove:'Disconnect',revoke:'Confirm disconnect',
         grant:'This server receives the key. Until revoked, Vault allows all calls from all chats, including changes, without further prompts.',
         lease:'Access may survive idle lock for up to 8 hours after sign-in. Manual lock ends the session.',
         disconnect:'Revoke this connection? The Vault record and the server key will remain unchanged.',
-        linked:'Connection saved. Test access to verify.',removed:'Connection removed.',failed:'Result not confirmed. Refresh the list before retrying.'
+        linked:'Access granted. DSH handles the connection.',removed:'Connection removed.',failed:'Result not confirmed. Refresh the list before retrying.'
       },
     }
     function vaultMcpEndpoint(value) {
@@ -2731,7 +2731,7 @@ window.__ModuleLoader__.load({
         timer=setTimeout(check,1000)
         return ()=>{active=false;clearTimeout(timer)}
       },[api,open,!!view,busy,locked])
-      async function perform(action='load',target=null){
+      async function perform(action='load'){
         if (!live.current || pending.current || (action!=='load' && !view)) return
         if (action==='save' && !intent) return
         pending.current=true;setBusy(true);setOpen(true);setError('');setNotice('');setLocked(false)
@@ -2741,12 +2741,6 @@ window.__ModuleLoader__.load({
           const state=await api.status()
           if (!active()) return
           if (!state?.unlocked) return unlock()
-          if (action==='test') {
-            const result=await api.mcpTest({id,name:target.name,revision:view.revision})
-            if (!Number.isSafeInteger(result?.count) || result.count<0) throw Error()
-            if (active()) setNotice(`${target.name} · ${l.tested} ${result.count}`)
-            return
-          }
           if (action==='save') {
             const {name,endpoint,auth}=intent.target
             const args={id,name,revision:view.revision,confirmed:true}
@@ -2771,8 +2765,8 @@ window.__ModuleLoader__.load({
           const state=await api.status().catch(()=>null)
           if (!active()) return
           if (!state?.unlocked) return unlock()
-          if (action!=='test') {setView(null);setIntent(null)}
-          setError(action==='test'?l.testFailed:l.failed)
+          setView(null);setIntent(null)
+          setError(l.failed)
         } finally {pending.current=false;if (live.current) setBusy(false)}
       }
       const button=(label,fn,variant='',disabled=false)=>h('button',{type:'button',className:`hv_btn ${variant}`,disabled:busy||disabled,onClick:fn},label)
@@ -2803,7 +2797,7 @@ window.__ModuleLoader__.load({
             h('div',{className:'hv_bar'},button(intent.remove?l.revoke:l.approve,()=>void perform('save'),intent.remove?'danger':'primary'),button(t('cancel'),()=>setIntent(null))))
           :h(React.Fragment,null,
             view.connections.map(c=>h('div',{key:c.name,className:'hv_line'},details(c),h('div',{className:'hv_bar'},
-              h('span',{className:'hv_meta'},l.saved),button(l.test,()=>void perform('test',c)),button(l.remove,()=>plan(c,true),'danger')))),
+              h('span',{className:'hv_meta'},l.saved),button(l.remove,()=>plan(c,true),'danger')))),
             h('div',{className:'hv_form'},input('name',l.name,32,'my-service'),
               h('label',{className:'hv_field'},h('span',{className:'hv_label'},l.auth),
                 h('select',{className:'hv_input',disabled:busy,value:draft.auth,onChange:e=>edit('auth',e.target.value)},
@@ -3168,7 +3162,7 @@ window.__ModuleLoader__.load({
         },AccessDock))
 
         ctx.slots.inject('conversation.input.dock',()=>ctx.slots.register({
-          name:'conversation.input.dock',id:'hybrid-vault-shield-010-private',order:31,
+          name:'conversation.input.dock',id:'hybrid-vault-shield-010-native',order:31,
           inject:()=>({api,t}),
         },ShieldDock))
 

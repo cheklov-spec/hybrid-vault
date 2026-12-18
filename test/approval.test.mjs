@@ -45,32 +45,40 @@ test('sensitive network error is never forwarded',async()=>{
   await assert.rejects(tool.execute(args,exec),e=>!e.message.includes('private-canary'))
 })
 
-test('new discovery operations require fresh consent, revision and expiry checks before reveal',async()=>{
-  const mcp='https://mcp.example.test/mcp',origin='https://api.openai.com'
-  for(const kind of ['mcp-resources','openai-models']) {
-    const isOpenAI=kind==='openai-models'
-    const endpoint=isOpenAI?origin+'/v1/models':mcp
-    const request={...args,kind,...(isOpenAI?{}:{endpoint})}
-    let accept=false,expired=false,unbound=false,reads=0,calls=0,asks=0
-    const tool=operationTool({
-      describe:()=>({title:'Example',template:'api-key',revision:1}),audit:()=>true,
-      checkOrigin(id,url,strict){assert.deepEqual([id,url,strict],[args.id,endpoint,isOpenAI])},
-      assertActive(){if(expired) throw Error('expired')},
-      reveal(){reads++;return {template:'api-key',allowedOrigin:unbound?undefined:new URL(endpoint).origin,values:{apiKey:'sample'}}},
-    },{ask:async({questions:[q]})=>{
-      asks++
-      assert.ok(q.question.includes(endpoint));assert.match(q.question,isOpenAI?/OpenAI/:/ресурсов MCP/)
-      return {answers:[{id:q.id,selected:[accept?q.intent.approve:q.intent.reject]}]}
-    }},[mcp,mcp+'?private=bad'],async input=>{calls++;assert.equal(input.kind,kind);return {names:[],count:0}})
-    assert.deepEqual(tool.parameters.properties.endpoint.enum,[mcp])
-    await assert.rejects(tool.execute({...request,endpoint:isOpenAI?mcp:origin},exec))
-    assert.match(await tool.execute(request,exec),/cancelled/)
-    accept=true;expired=true
-    await assert.rejects(tool.execute(request,exec),/expired/)
-    assert.deepEqual([asks,reads,calls],[2,0,0])
-    expired=false
-    await tool.execute(request,exec)
-    assert.deepEqual([asks,reads,calls],[3,1,1])
-    if(isOpenAI){unbound=true;await assert.rejects(tool.execute(request,exec));assert.equal(calls,1)}
+test('legacy allowlists never expose or dispatch non-model operations',async()=>{
+  const endpoint='https://mcp.example.test/mcp'
+  let calls=0
+  const tool=operationTool({}, {}, [endpoint], undefined, {run(){calls++}})
+  assert.deepEqual(tool.parameters.properties.kind.enum,['hapy-models','openai-models'])
+  assert.equal(tool.parameters.properties.endpoint,undefined)
+  for(const kind of ['mcp-tools','mcp-resources','constructor']) {
+    await assert.rejects(tool.execute({...args,kind,endpoint},exec),/Invalid vault operation/)
+    await assert.rejects(tool.execute({...args,kind},exec),/Invalid vault operation/)
   }
+  await assert.rejects(tool.execute({...args,endpoint},exec),/Invalid vault operation/)
+  assert.equal(calls,0)
+})
+
+test('OpenAI discovery requires fresh consent, revision and expiry checks before reveal',async()=>{
+  const origin='https://api.openai.com',endpoint=origin+'/v1/models'
+  const request={...args,kind:'openai-models'}
+  let accept=false,expired=false,unbound=false,reads=0,calls=0,asks=0
+  const tool=operationTool({
+    describe:()=>({title:'Example',template:'api-key',revision:1}),audit:()=>true,
+    checkOrigin(id,url,strict){assert.deepEqual([id,url,strict],[args.id,endpoint,true])},
+    assertActive(){if(expired) throw Error('expired')},
+    reveal(){reads++;return {template:'api-key',allowedOrigin:unbound?undefined:origin,values:{apiKey:'sample'}}},
+  },{ask:async({questions:[q]})=>{
+    asks++
+    assert.ok(q.question.includes(endpoint));assert.match(q.question,/OpenAI/)
+    return {answers:[{id:q.id,selected:[accept?q.intent.approve:q.intent.reject]}]}
+  }},[],async input=>{calls++;assert.equal(input.kind,request.kind);return {names:[],count:0}})
+  assert.match(await tool.execute(request,exec),/cancelled/)
+  accept=true;expired=true
+  await assert.rejects(tool.execute(request,exec),/expired/)
+  assert.deepEqual([asks,reads,calls],[2,0,0])
+  expired=false
+  await tool.execute(request,exec)
+  assert.deepEqual([asks,reads,calls],[3,1,1])
+  unbound=true;await assert.rejects(tool.execute(request,exec));assert.equal(calls,1)
 })

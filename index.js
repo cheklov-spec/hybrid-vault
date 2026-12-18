@@ -3,6 +3,7 @@ import { Shield } from './lib/shield.js'
 import { AccessRequests } from './lib/access.js'
 import { ReferenceBridge,serviceTargets } from './lib/credentials.js'
 import { McpConnections } from './lib/mcp.js'
+import { nativeCredentials } from './lib/native-credentials.js'
 import { operationTool } from './lib/approval.js'
 import { keychain } from './lib/keychain.js'
 import { touch } from './lib/touch.js'
@@ -21,7 +22,8 @@ export async function apply(ctx, config = {}) {
   const access=new AccessRequests(store)
   const targets=serviceTargets(config.allowedMcpUrls??[])
   const bridge=new ReferenceBridge(store,ctx.credentials,targets,access)
-  const mcp=new McpConnections(bridge,ctx.tools,globalThis.fetch,config.mcpSuggestions)
+  const native=await nativeCredentials(ctx,bridge)
+  const mcp=new McpConnections(bridge,native,config.mcpSuggestions)
   const backend = {store,requests,access,bridge,mcp,shield:new Shield(store),agents:ctx.agents,keychain,touch,disposed:false,pending:false}
   store.canLease=false
   const turnOf = agent => ctx.agents.turnBoundaryOf(agent.session).lastTurn
@@ -31,17 +33,19 @@ export async function apply(ctx, config = {}) {
       backend.keyToken=null
       bridge.cancel()
       store.lock('system')
+      native.sweep()
     })
     const timer = setInterval(() => {
-      try {store.canLease=backend.watch.available;store.autoLock()} catch {store.lock('system')}
+      try {store.canLease=backend.watch.available;store.autoLock();native.sweep()} catch {store.lock('system');native.sweep()}
     }, 5000)
     timer.unref()
-    return () => {
+    return async () => {
       clearInterval(timer)
       backend.disposed=true
       backend.watch.dispose()
-      mcp.dispose();bridge.dispose()
+      const closing=mcp.dispose();bridge.dispose()
       store.lock('dispose')
+      await closing
     }
   })
   await ctx.plugin(HybridVaultRemoteService, backend)

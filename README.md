@@ -20,7 +20,7 @@ That way, the model and chat history get a reference. If the agent passes it to 
 
 ## Designed for enterprise-level workflows
 
-You decide which server can use each key. The key stays encrypted on your DeepSeek Harness host until it’s needed.
+**Set it up once.** Vault protects your secrets. You choose which service gets each key, and DeepSeek Harness handles the rest.
 
 - **Connect once.** Choose **Connect MCP**, check the server address and select **Connect and allow**. The approved server receives the key. Access covers all its current and future tools across chats, including actions that change data.
 - **Pick up in a new chat.** Ask *“What’s the status of my support ticket?”* No need to paste the configuration again.
