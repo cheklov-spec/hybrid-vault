@@ -19,6 +19,7 @@ device-key.bin
 .dsh/
 lib/native/*.app/
 lib/native/HybridVaultTouch
+lib/native/Hybrid Vault
 lib/native/HybridVaultWatch
 lib/native/*-pin.json
 lib/native/.*-build.*/

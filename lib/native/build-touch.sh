@@ -14,5 +14,6 @@ xcrun swiftc -O -target "$(uname -m)-apple-macosx13.0" touch.swift -o "$work/Hyb
 chmod 500 "$work/HybridVaultTouch"
 digest=$(/usr/bin/shasum -a 256 "$work/HybridVaultTouch")
 printf '{"sha256":"%s"}\n' "${digest%% *}" > "$work/touch-pin.json"
-mv -f "$work/HybridVaultTouch" "$PWD/HybridVaultTouch"
+# macOS uses the executable name in the biometric consent dialog.
+mv -f "$work/HybridVaultTouch" "$PWD/Hybrid Vault"
 mv -f "$work/touch-pin.json" "$PWD/touch-pin.json"

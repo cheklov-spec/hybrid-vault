@@ -26,7 +26,7 @@
     "index.js",
     "client.js",
     "lib/*.js", "lib/*.mjs", "lib/native/*.js",
-    "lib/native/HybridVaultTouch", "lib/native/HybridVaultWatch",
+    "lib/native/Hybrid Vault", "lib/native/HybridVaultWatch",
     "lib/native/touch-pin.json", "lib/native/watch-pin.json",
     "lib/native/touch.swift", "lib/native/watch.swift", "lib/native/build-touch.sh", "lib/native/build-watch.sh",
     "README.ru.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md",
