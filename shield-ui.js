@@ -12,6 +12,7 @@
         changed:'Сохранено', settingsError:'Не удалось сохранить настройки Shield.',
         saved:'Сохранено в Vault', reused:'Уже в Vault', replace:'Новое значение (пусто — оставить текущее)',
         publicTitle:'Название видно агенту. Не включайте в него секрет.',
+        revokeFirst:'Сначала отзовите доступ DSH.',existing:'Это существующая запись, а не новая копия. ',
         confirm:'Удалить запись из Vault? Ссылки на неё перестанут работать. Удаление не отзывает ключ на сервере.',
         locked:'Разблокируйте Vault, чтобы продолжить.',
         close:'Закрыть', closeHint:'Скрыть карточку, не удаляя запись',
@@ -37,6 +38,7 @@
         changed:'Saved', settingsError:'Could not save Shield settings.',
         saved:'Saved in Vault', reused:'Already in Vault', replace:'New value (leave empty to keep the current value)',
         publicTitle:'The agent can see the name. Never put a secret in it.',
+        revokeFirst:'Revoke DSH access first.',existing:'This is an existing entry, not a new copy. ',
         confirm:'Delete this Vault entry? Its references will stop working. This does not revoke the key on the server.',
         locked:'Unlock Vault to continue.',
         close:'Close', closeHint:'Hide this card without deleting the entry',
@@ -49,8 +51,34 @@
         stale:'Entry changed or deleted. Open the current version on the Vault tab.',
         touchFailed:'Touch ID did not confirm access. Try again or use your master password.',
       },
+      zh: {
+        protect:'检查粘贴的文本',
+        hint:'Shield 不检查手动输入的内容或文件，也可能漏掉粘贴内容中的敏感信息。',
+        off:'粘贴的敏感信息会原样出现在草稿中。',
+        autoSave:'自动保存',
+        autoHint:'即使 Vault 已锁定也能保存。聊天草稿中只会插入引用。',
+        confirmHint:'Shield 会在保存前征求你的同意。',
+        warn:'拦截可疑的粘贴内容',
+        warnHint:'如果无法确定内容是否敏感，Shield 会阻止粘贴。',
+        warnOff:'无法确定是否敏感的内容会原样出现在草稿中。',
+        changed:'已保存',settingsError:'无法保存 Shield 设置。',
+        saved:'已保存到 Vault',reused:'Vault 中已有此记录',replace:'新值（留空则保留原值）',
+        publicTitle:'智能体可以看到名称，请勿在名称中填写敏感信息。',
+        revokeFirst:'请先撤销 DSH 的访问权限。',existing:'这是已有的记录，并非新建的副本。',
+        confirm:'要从 Vault 中删除这条记录吗？所有指向它的引用都将失效，但服务器上的密钥不会被撤销。',
+        locked:'请解锁 Vault 后继续。',
+        close:'关闭',closeHint:'隐藏卡片，保留记录',
+        usePassword:'使用主密码',unlockTitle:'解锁 Hybrid Vault',
+        privateInput:'请仅在此窗口输入主密码。密码不会发送到聊天中。',
+        passwordFailed:'无法解锁 Vault，请检查主密码。',
+        noDialog:'请打开 Vault 标签页进行解锁。',
+        lockedAgain:'Vault 已锁定，未保存的输入已清除。',
+        failed:'无法确认操作结果，请在 Vault 标签页中检查记录。',
+        stale:'记录已更改或删除，请在 Vault 标签页中查看最新记录。',
+        touchFailed:'Touch ID 验证未通过，请重试或使用主密码。',
+      },
     }
-    const shieldUiLocale = t => t.locale().toLowerCase().startsWith('ru') ? shieldUiText.ru : shieldUiText.en
+    const shieldUiLocale = t => shieldUiText[uiLang(t)]
 
     function ShieldSettings({api,t,status,refresh,run,busy}) {
       const l=shieldUiLocale(t)
@@ -274,7 +302,7 @@
         } catch (failure) {
           if (!live.current) return
           const reason=`${failure?.code} ${failure?.message}`
-          if (/DSH_LINKED|Revoke DSH/i.test(reason)) {close();setError(t.locale().toLowerCase().startsWith('ru')?'Сначала отзовите доступ DSH.':'Revoke DSH access first.')}
+          if (/DSH_LINKED|Revoke DSH/i.test(reason)) {close();setError(l.revokeFirst)}
           else if (/STALE_ENTRY|NOT_FOUND|not found|record has changed/i.test(reason)) {close();setError(l.stale)}
           else if (/VAULT_LOCKED|vault is locked/i.test(reason)) {requireAccess();setError(l.lockedAgain)}
           else {close();setError(l.failed)}
@@ -309,7 +337,7 @@
           if (!busy && e.key==='Escape') {e.preventDefault();close()}
         },onPaste:e=>e.stopPropagation()},
           checking?h('div',{role:'status'},t('working')):locked?h(InlineUnlock,{api,t,onUnlocked:()=>{setLocked(null);setError('')},onCancel:close})
-          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},entry.reused?(t.locale().toLowerCase().startsWith('ru')?'Это существующая запись, а не новая копия. ':'This is an existing entry, not a new copy. '):'',l.confirm),
+          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},entry.reused?l.existing:'',l.confirm),
             h('div',{className:'hv_bar'},button(t('remove'),'confirm','danger'),cancel))
           :h('form',{className:'hv_form',autoComplete:'off',onSubmit:e=>{
             e.preventDefault();e.stopPropagation()

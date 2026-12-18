@@ -1,6 +1,6 @@
 # Security and privacy
 
-Hybrid Vault for DeepSeek Harness is a credential manager. It has not undergone an independent security audit yet; an external audit is planned before 1.0. Do not rely on it as the sole copy of critical credentials.
+Hybrid Vault for DeepSeek Harness is a credential manager. It has not undergone an independent security audit. Do not rely on it as the sole copy of critical credentials.
 
 ## Reporting a concern
 
@@ -10,7 +10,7 @@ For a private report, provide the plugin and DSH versions, platform, install met
 
 ## Trust boundaries
 
-### Private view and agent requests (0.10 preview)
+### Private view and agent requests
 
 `vault_private_view` returns a card descriptor, never a secret. The owner chooses a field in a local dialog after unlocking. Showing and copying require separate user gestures. The Host checks the owner, field and revision before returning a value to the UI. No agent-facing Vault method returns a plaintext value, writes it to a user-selected file, or copies it. Names, field labels and other metadata are not private storage.
 
@@ -43,7 +43,7 @@ V2 uses scrypt for password-based key wrapping, X25519 for per-record key agreem
 
 ## Connection limits
 
-In 0.10, Vault contributes HTTPS Streamable HTTP grants (Bearer or X-API-Key) to an isolated instance of the installed DSH manager. DSH loads tools on demand. This is separate from the global Settings list: no existing profile entries or global providers are replaced. An unlock restores compatible saved grants. A name already configured by the host cannot be reused. Native support was tested on DSH Desktop 0.3.0-rc.3. Without the native package, Vault remains usable for storage but cannot mount grants.
+Vault contributes HTTPS Streamable HTTP grants (Bearer or X-API-Key) to an isolated instance of the installed DSH manager. DSH loads tools on demand. This is separate from the global Settings list: no existing profile entries or global providers are replaced. An unlock restores compatible saved grants. A name already configured by the host cannot be reused. Native support was tested on DSH Desktop 0.3.0-rc.3. Without the native package, Vault remains usable for storage but cannot mount grants.
 
 For these grants, known credential reflections in tool results are withheld before the tool result is committed. An additional request check can stop a model call when a currently resolved key of eight or more characters is found in text or tool schemas. This is not retrospective cleanup or general data loss prevention: manually entered text and tool arguments may be recorded before the check, and attachments, historical keys and arbitrary transformations are not covered. Check status before retrying an uncertain operation. Portable backups do not transfer grants. Back up before updating; do not downgrade a live vault.
 

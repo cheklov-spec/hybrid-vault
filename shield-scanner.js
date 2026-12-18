@@ -12,7 +12,7 @@ function scanShield(text,requestHint='') {
   const unsafe=s=>known.test(s) || risky.test(s)
   const fail=()=>{throw new Error('Unsupported credential syntax')}
   const items=[],ranges=[],residual=[]
-  const brands={notion:'Notion',figma:'Figma',github:'GitHub',githubcopilot:'GitHub',gitlab:'GitLab',slack:'Slack',openai:'OpenAI',anthropic:'Anthropic',npm:'npm',linear:'Linear',google:'Google',hapy:'Hapy',telegram:'Telegram',hilight:'Hilight',deepseek:'DeepSeek',jira:'Jira',supabase:'Supabase',cloudflare:'Cloudflare'}
+  const brands={crm:'CRM',notion:'Notion',figma:'Figma',github:'GitHub',githubcopilot:'GitHub',gitlab:'GitLab',slack:'Slack',openai:'OpenAI',anthropic:'Anthropic',npm:'npm',linear:'Linear',google:'Google',hapy:'Hapy',telegram:'Telegram',hilight:'Hilight',deepseek:'DeepSeek',jira:'Jira',supabase:'Supabase',cloudflare:'Cloudflare'}
   // Titles may be visible to the agent. Only use a short hostname label,
   // a known brand or a known issuer. Never interpolate arbitrary prose.
   function service(origin,server) {

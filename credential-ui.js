@@ -23,6 +23,18 @@
         confirm:'Allow access',revoke:'Confirm revocation',removal:'Disconnect this service? The key stays in Vault and on the server.',
         failed:'Could not verify the result. Refresh the status.',updated:'Link saved.',removed:'Access revoked.'
       },
+      zh:{
+        open:'DSH 访问权限',close:'关闭',refresh:'刷新',service:'服务',mode:'访问模式',
+        states:{vault:'仅保存在 Vault 中',linked:'已关联',missing:'DSH 中缺少引用',conflict:'引用不匹配。你可以撤销本地访问权限。'},
+        active:'访问权限已生效',inactive:'访问权限未生效',
+        session:'自动锁定后仍可继续访问，最长至解锁后 8 小时。手动锁定会结束会话。',
+        unlocked:'使用此密钥时，Vault 必须处于解锁状态。',
+        empty:'请选择允许访问的服务，并将其地址与这条记录关联。',ineligible:'这条记录目前无法关联新服务。',
+        reference:'在你撤销授权之前，此服务会收到密钥，用于所有聊天中的全部操作，包括修改数据。Vault 不会再次询问。DSH 仅保存引用。',
+        link:'连接',restore:'恢复引用',update:'连接并不再询问',remove:'撤销访问权限',
+        confirm:'允许访问',revoke:'确认撤销',removal:'要断开此服务的连接吗？Vault 和服务器上的密钥都将保留。',
+        failed:'无法确认操作结果，请刷新状态。',updated:'已保存关联。',removed:'已撤销访问权限。'
+      },
     }
 
     // Whitelist the owner-only fields displayed here. Never retain credential payloads or render a raw reference.
@@ -44,7 +56,7 @@
       return h(CredentialPanel,{...props,key:props.id})
     }
     function CredentialPanel({api,t,id,onChanged}) {
-      const l=credentialText[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const l=credentialText[uiLang(t)]
       const [open,setOpen]=React.useState(false),[locked,setLocked]=React.useState(false)
       const [view,setView]=React.useState(null),[intent,setIntent]=React.useState('')
       const [consumer,setConsumer]=React.useState('')

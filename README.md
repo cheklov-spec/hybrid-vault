@@ -1,20 +1,24 @@
 # Hybrid Vault for DeepSeek Harness
 
+**English** · [Русский](https://github.com/cheklov-spec/hybrid-vault/blob/main/README.ru.md) · [简体中文](https://github.com/cheklov-spec/hybrid-vault/blob/main/README.zh-CN.md)
+
 ![Hybrid Vault for DeepSeek Harness](https://raw.githubusercontent.com/cheklov-spec/hybrid-vault/main/assets/hybrid-vault.png)
 
 **Change how chat handles secrets, not how people work.**
 
-[Русский](https://github.com/cheklov-spec/hybrid-vault/blob/main/README.ru.md) · [npm](https://www.npmjs.com/package/hybrid-vault) · [Releases](https://github.com/cheklov-spec/hybrid-vault/releases)
+[![npm](https://img.shields.io/npm/v/hybrid-vault)](https://www.npmjs.com/package/hybrid-vault) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/cheklov-spec/hybrid-vault/blob/main/LICENSE) · [Releases](https://github.com/cheklov-spec/hybrid-vault/releases)
 
-[![npm](https://img.shields.io/npm/v/hybrid-vault)](https://www.npmjs.com/package/hybrid-vault) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/cheklov-spec/hybrid-vault/blob/main/LICENSE)
-
-You copy the MCP configuration for your company’s CRM — customers, deals, contract terms — paste it into chat and type *“Connect this.”* Six lines down, there’s a live API key to the entire customer base. It’s easy to miss, especially when you’re trying to get back to work.
+You paste your company’s CRM configuration into chat and type *“Connect this.”* Buried in the MCP settings is a live API key that could grant access to customer records, deals and contract terms.
 
 **Vault Shield checks the paste before you send.** When it recognizes a key, it saves it in your encrypted vault and replaces it in the draft. Here’s the difference, using a fake key:
 
 | What you copied | What goes into the conversation |
 | --- | --- |
-| `Authorization: Bearer demo_example_token_123456` | `Authorization: Bearer [vault:sec_…]` |
+| `Authorization: Bearer demo_crm_screenshot_token_4827` | `Authorization: Bearer [vault:sec_…]` |
+
+![Vault Shield shows a masked CRM key and a reference in the draft](https://raw.githubusercontent.com/cheklov-spec/hybrid-vault/main/assets/screenshots/shield.png)
+
+*Demo: Shield with a sample CRM configuration and a simulated chat draft.*
 
 That way, the model and chat history get a reference. If the agent passes it to a tool, the reference alone can’t unlock the key.
 
@@ -28,9 +32,11 @@ That way, the model and chat history get a reference. If the agent passes it to 
 - **Pick up in a new chat.** Ask *“Which deals are closing this week?”* No need to paste the configuration again.
 - **Stay in control.** Update a key in Vault or choose **Disconnect** to revoke access. Disconnecting doesn’t delete the key or revoke it at the provider.
 
+**Protect CRM data separately.** Vault masks credentials, not customer records. A CRM response can still send names, deal values or contract terms to the model and chat history. Use a read-only key when possible and request only the fields your company allows you to share.
+
 ## Security by design
 
-**Need the key yourself?** Ask for a private view. In 0.10, the agent can offer a masked card without receiving the value. Unlock Vault and choose whether to show the field for 15 seconds or copy it yourself. Screen and clipboard access remain your responsibility.
+**Need the key yourself?** Ask for a private view. The agent can offer a masked card without receiving the value. Unlock Vault and choose whether to show the field for 15 seconds or copy it yourself. Other apps may be able to see your screen or read your clipboard.
 
 - **Local storage.** Your vault stays on the computer running DeepSeek Harness. No separate cloud account is required.
 - **A separate key for each record.** AES-256-GCM encrypts each entry and detects tampering when Vault reads it.
@@ -38,11 +44,11 @@ That way, the model and chat history get a reference. If the agent passes it to 
 - **Hardware-backed unlock.** Experimental Touch ID uses Apple Secure Enclave on Apple Silicon Macs with macOS 13+ and native DSH Desktop. Your master password still works.
 - **Open source.** [Inspect the code](https://github.com/cheklov-spec/hybrid-vault/tree/main/lib) to see how Vault handles your credentials.
 
-Hybrid Vault hasn’t been independently audited yet; an external security audit is planned before 1.0. It doesn’t isolate secrets from every process on the host. [Review the security model before deploying it to your team.](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md)
+Hybrid Vault hasn’t been independently audited. It doesn’t isolate secrets from every process on the host. [Review the security model before deploying it to your team.](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md)
 
 ## Get started
 
-1. Install **hybrid-vault** (0.10 or later, publisher `dcheklov`):
+1. Install **hybrid-vault** (publisher `dcheklov`). This guide covers **0.11.0**. For the Web profile, run:
 
    ```sh
    dsh plugin --profile web add hybrid-vault
@@ -57,3 +63,5 @@ Hybrid Vault hasn’t been independently audited yet; an external security audit
 **Your secrets belong to you, not your AI.**
 
 [Security & privacy](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md) · [Report a bug](https://github.com/cheklov-spec/hybrid-vault/issues) · [Apache 2.0](https://github.com/cheklov-spec/hybrid-vault/blob/main/LICENSE)
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.

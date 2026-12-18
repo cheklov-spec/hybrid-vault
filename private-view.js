@@ -10,11 +10,14 @@
     `
     const privateText={
       ru:{open:'Личный просмотр',show:'Показать на 15 с',field:'Поле',note:'Значение отобразится на экране, но не отправится в чат.',
-        record:'Запись',choose:'Выберите запись',empty:'В хранилище нет записей.',
+        record:'Запись',choose:'Выберите запись',empty:'В хранилище нет записей.',visible:'Показано на 15 с',
         failed:'Не удалось открыть поле. Проверьте запись в Vault.',stale:'Запись изменилась. Откройте её заново.',closed:'Закрыть'},
       en:{open:'Private view',show:'Show for 15 s',field:'Field',note:'The value appears on screen but is not sent to chat.',
-        record:'Entry',choose:'Choose an entry',empty:'No entries in Vault.',
+        record:'Entry',choose:'Choose an entry',empty:'No entries in Vault.',visible:'Visible for 15 s',
         failed:'Could not open this field. Check the entry in Vault.',stale:'Entry changed. Open it again.',closed:'Close'},
+      zh:{open:'私密查看',show:'显示 15 秒',field:'字段',note:'内容会显示在屏幕上，但不会发送到聊天中。',
+        record:'记录',choose:'选择记录',empty:'Vault 中暂无记录。',visible:'将在 15 秒后隐藏',
+        failed:'无法打开此字段，请在 Vault 中检查记录。',stale:'记录已更改，请重新打开。',closed:'关闭'},
     }
     function privateClick(event) {
       return event?.isTrusted===true && event.type==='click' && event.nativeEvent?.isTrusted!==false
@@ -45,7 +48,7 @@
       return h(PrivateViewBody,{...props,key:props.id})
     }
     function PrivateViewBody({api,t,id,onClose,caption}) {
-      const l=privateText[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const l=privateText[uiLang(t)]
       const [opened,setOpened]=React.useState(false),[entry,setEntry]=React.useState(null)
       const [choices,setChoices]=React.useState(null)
       const [locked,setLocked]=React.useState(false),[busy,setBusy]=React.useState(false)
@@ -141,7 +144,7 @@
               :h('p',{className:'hv_note'},l.empty)),
             locked?h(InlineUnlock,{api,t,onUnlocked:()=>void load(),onCancel:close})
             :entry?h(React.Fragment,null,
-              !choices && h('bdi',null,entry.title),h('p',{className:'hv_note',role:'status'},shown?(t.locale().toLowerCase().startsWith('ru')?'Показано на 15 с':'Visible for 15 s'):l.note),
+              !choices && h('bdi',null,entry.title),h('p',{className:'hv_note',role:'status'},shown?l.visible:l.note),
               h('label',{className:'hv_field'},l.field,h('select',{className:'hv_input',disabled:busy,value:name,
                 onChange:e=>{hide();setError('');setName(e.target.value)}},entry.fields.map(f=>h('option',{key:f.name,value:f.name},fieldLabel(t,f))))),
               h('textarea',{ref:field,hidden:!shown,readOnly:true,spellCheck:false,autoComplete:'off',form:'',translate:'no',

@@ -23,6 +23,18 @@
         disconnect:'Revoke this connection? The Vault record and the server key will remain unchanged.',
         linked:'Access granted. DSH handles the connection.',removed:'Connection removed.',failed:'Result not confirmed. Refresh the list before retrying.'
       },
+      zh:{
+        open:'连接 MCP',close:'关闭',refresh:'刷新',name:'服务器名称',endpoint:'MCP 地址',auth:'身份验证',
+        origin:'允许的来源',nameHint:'使用 1–32 个字符，以小写字母开头，仅限 a–z、0–9、- 和 _。',
+        urlHint:'仅支持 HTTPS。地址中不能包含凭据、查询参数或片段。请勿在地址中填写密钥。',
+        invalid:'请检查名称和 HTTPS 地址。',wrongOrigin:'地址与这条记录允许的来源不符。',taken:'该名称已被使用。',
+        saved:'已保存',
+        approve:'连接并授权',remove:'断开连接',revoke:'确认断开',
+        grant:'此服务器将收到密钥。在你撤销授权之前，Vault 允许在所有聊天中调用其全部工具，包括修改数据的操作，不再逐次询问。',
+        lease:'自动锁定后仍可能继续访问，最长至解锁后 8 小时。手动锁定会结束会话。',
+        disconnect:'要撤销此连接的访问权限吗？记录将保留在 Vault 中，服务器上的密钥不会改变。',
+        linked:'已授权。DSH 将负责连接。',removed:'已断开连接。',failed:'无法确认操作结果，请刷新列表后再试。'
+      },
     }
     function vaultMcpEndpoint(value) {
       if (typeof value!=='string' || value.length>2048 ||
@@ -58,7 +70,7 @@
       return h(VaultMcpPanel,{...props,key:props.id})
     }
     function VaultMcpPanel({api,t,id,onChanged,suggestion}) {
-      const l=vaultMcpLabels[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const l=vaultMcpLabels[uiLang(t)]
       const [open,setOpen]=React.useState(false),[locked,setLocked]=React.useState(false)
       const [view,setView]=React.useState(null),[intent,setIntent]=React.useState(null)
       const [busy,setBusy]=React.useState(false),[error,setError]=React.useState(''),[notice,setNotice]=React.useState('')
