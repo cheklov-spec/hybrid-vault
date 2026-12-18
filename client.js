@@ -184,6 +184,10 @@ window.__ModuleLoader__.load({
       .hv_pending { margin:8px 0; }
       .hv_welcome { box-sizing:border-box; width:calc(100% - 32px);max-width:var(--dsh-chat-content-width,760px);margin:6px auto; padding:10px 14px; gap:8px;overflow-wrap:anywhere; }
       .hv_shield_dock { width:calc(100% - 32px);max-width:var(--dsh-chat-content-width,760px);margin:4px auto;max-height:36vh;overflow:auto;overflow-wrap:anywhere; }
+      /* The centered new-chat composer is a flex column. Don't let it shrink
+         the scrollable receipt panel to the height of its status line. */
+      .hv_shield_dock[data-hv-shield]:not([hidden]) { flex:0 0 auto; box-sizing:border-box; }
+      .hv_shield_dock:has(.hv_receipt) { min-height:min(72px,36vh); }
       .hv_setup_dialog { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-card-fill); border:0; border-radius:14px; width:min(420px,90vw); padding:0; max-height:85vh; overflow:auto; margin:auto; }
       .hv_setup_dialog::backdrop { background:color-mix(in srgb,var(--dsw-alias-label-primary) 24%,transparent); }
       .hv_setup_dialog .hv_card { padding:22px; }
