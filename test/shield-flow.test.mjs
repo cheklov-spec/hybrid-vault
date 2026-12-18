@@ -27,11 +27,25 @@ function capture(text,options=settings,extra={}) {
   return {found:shieldPaste(event,options,scanShield),steps}
 }
 test('closing hides the entire Shield panel without disabling the next paste',()=>{
-  assert.equal(shieldPanelVisible(false,'saved',0,[{}]),true)
+  assert.equal(shieldPanelVisible(false,'',0,[{}]),true)
   assert.equal(shieldPanelVisible(false,'',0,[]),false)
   assert.equal(capture(input).found.items.length,1)
   assert.equal(shieldPanelVisible(false,'',1,[]),true)
   assert.equal(shieldPanelVisible(true,'',0,[]),true)
+})
+test('compact Shield actions are labeled icon buttons, independent of the status strip',()=>{
+  const action=runInNewContext(slice('function shieldAction(', 'function ShieldReceipt(')+'\nshieldAction',{
+    h:(tag,props,...children)=>({tag,props,children}),
+  })
+  for(const [kind,label] of [['edit','Редактировать'],['delete','Удалить'],['close','Закрыть']]){
+    let clicks=0
+    const b=action(kind,label,()=>clicks++)
+    assert.equal(b.tag,'button');assert.equal(b.props.type,'button')
+    assert.equal(b.props['aria-label'],label);assert.equal(b.props.title,label)
+    assert.equal(b.children.length,1);assert.equal(b.children[0].tag,'svg')
+    assert.ok(b.children[0].children[0].props.d);b.props.onClick();assert.equal(clicks,1)
+  }
+  assert.equal(shieldPanelVisible(false,'failed',0,[]),true)
 })
 test('capture skips disabled, synthetic, typing and ordinary text, protects both insertion routes',()=>{
   for(const x of [capture(input,{enabled:false}),capture('hello'),capture(input,settings,{isTrusted:false}),

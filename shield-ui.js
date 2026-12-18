@@ -12,6 +12,7 @@
         changed:'Сохранено', settingsError:'Не удалось сохранить настройки Shield.',
         saved:'Сохранено в Vault', reused:'Уже в Vault', replace:'Новое значение (пусто — оставить текущее)',
         publicTitle:'Название видно агенту. Не включайте в него секрет.',
+        revokeFirst:'Сначала отзовите доступ DSH.',existing:'Это существующая запись, а не новая копия. ',
         confirm:'Удалить запись из Vault? Ссылки на неё перестанут работать. Удаление не отзывает ключ на сервере.',
         locked:'Разблокируйте Vault, чтобы продолжить.',
         close:'Закрыть', closeHint:'Скрыть карточку, не удаляя запись',
@@ -37,6 +38,7 @@
         changed:'Saved', settingsError:'Could not save Shield settings.',
         saved:'Saved in Vault', reused:'Already in Vault', replace:'New value (leave empty to keep the current value)',
         publicTitle:'The agent can see the name. Never put a secret in it.',
+        revokeFirst:'Revoke DSH access first.',existing:'This is an existing entry, not a new copy. ',
         confirm:'Delete this Vault entry? Its references will stop working. This does not revoke the key on the server.',
         locked:'Unlock Vault to continue.',
         close:'Close', closeHint:'Hide this card without deleting the entry',
@@ -49,8 +51,34 @@
         stale:'Entry changed or deleted. Open the current version on the Vault tab.',
         touchFailed:'Touch ID did not confirm access. Try again or use your master password.',
       },
+      zh: {
+        protect:'检查粘贴的文本',
+        hint:'Shield 不检查手动输入的内容或文件，也可能漏掉粘贴内容中的敏感信息。',
+        off:'粘贴的敏感信息会原样出现在草稿中。',
+        autoSave:'自动保存',
+        autoHint:'即使 Vault 已锁定也能保存。聊天草稿中只会插入引用。',
+        confirmHint:'Shield 会在保存前征求你的同意。',
+        warn:'拦截可疑的粘贴内容',
+        warnHint:'如果无法确定内容是否敏感，Shield 会阻止粘贴。',
+        warnOff:'无法确定是否敏感的内容会原样出现在草稿中。',
+        changed:'已保存',settingsError:'无法保存 Shield 设置。',
+        saved:'已保存到 Vault',reused:'Vault 中已有此记录',replace:'新值（留空则保留原值）',
+        publicTitle:'智能体可以看到名称，请勿在名称中填写敏感信息。',
+        revokeFirst:'请先撤销 DSH 的访问权限。',existing:'这是已有的记录，并非新建的副本。',
+        confirm:'要从 Vault 中删除这条记录吗？所有指向它的引用都将失效，但服务器上的密钥不会被撤销。',
+        locked:'请解锁 Vault 后继续。',
+        close:'关闭',closeHint:'隐藏卡片，保留记录',
+        usePassword:'使用主密码',unlockTitle:'解锁 Hybrid Vault',
+        privateInput:'请仅在此窗口输入主密码。密码不会发送到聊天中。',
+        passwordFailed:'无法解锁 Vault，请检查主密码。',
+        noDialog:'请打开 Vault 标签页进行解锁。',
+        lockedAgain:'Vault 已锁定，未保存的输入已清除。',
+        failed:'无法确认操作结果，请在 Vault 标签页中检查记录。',
+        stale:'记录已更改或删除，请在 Vault 标签页中查看最新记录。',
+        touchFailed:'Touch ID 验证未通过，请重试或使用主密码。',
+      },
     }
-    const shieldUiLocale = t => t.locale().toLowerCase().startsWith('ru') ? shieldUiText.ru : shieldUiText.en
+    const shieldUiLocale = t => shieldUiText[uiLang(t)]
 
     function ShieldSettings({api,t,status,refresh,run,busy}) {
       const l=shieldUiLocale(t)
@@ -182,6 +210,15 @@
               h('button',{type:'button',className:'hv_btn',disabled:!!busy,onClick:dismiss},t('cancel'))))))
     }
 
+    function shieldAction(kind,label,onClick,disabled=false,title=label) {
+      const path={
+        edit:'M14 5l5 5M4 20l5-1L20 8a2.1 2.1 0 0 0 0-3l-1-1a2.1 2.1 0 0 0-3 0L5 15z',
+        delete:'M3 6h18M9 6V3h6v3M5.5 6l1 13a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7',
+        close:'M5 5l14 14M19 5L5 19',
+      }[kind]
+      return h('button',{type:'button',className:`hv_icon hv_${kind}`,title,'aria-label':label,disabled,onClick},
+        h('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:path})))
+    }
     function ShieldReceipt(props) {
       const {id,revision}=props.entry
       const first=React.useRef({id,revision})
@@ -265,7 +302,7 @@
         } catch (failure) {
           if (!live.current) return
           const reason=`${failure?.code} ${failure?.message}`
-          if (/DSH_LINKED|Revoke DSH/i.test(reason)) {close();setError(t.locale().toLowerCase().startsWith('ru')?'Сначала отзовите доступ DSH.':'Revoke DSH access first.')}
+          if (/DSH_LINKED|Revoke DSH/i.test(reason)) {close();setError(l.revokeFirst)}
           else if (/STALE_ENTRY|NOT_FOUND|not found|record has changed/i.test(reason)) {close();setError(l.stale)}
           else if (/VAULT_LOCKED|vault is locked/i.test(reason)) {requireAccess();setError(l.lockedAgain)}
           else {close();setError(l.failed)}
@@ -279,24 +316,28 @@
       const checking=busy==='edit' || busy==='delete'
       const changed=title.trim()!==entry.title || !!value
       return h('section',{className:'hv_receipt','aria-busy':!!busy},
+        h('svg',{width:14,height:14,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:1.35,strokeLinejoin:'round',
+          style:{flex:'none',color:'var(--dsw-alias-label-tertiary)'},'aria-hidden':true},
+          h('path',{d:'M8 1.25 14 3.5v4c0 3.35-2.45 5.85-6 7.25-3.55-1.4-6-3.9-6-7.25v-4Z'})),
         h('strong',{title:entry.title},entry.title),h('code',null,entry.mask),
         h('span',{className:'hv_notice hv_saved_badge',role:'status'},
           h('svg',{width:16,height:16,viewBox:'0 0 20 20',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
             h('circle',{cx:10,cy:10,r:8,opacity:0.45}),
             h('path',{className:animate?'hv_saved_check':undefined,pathLength:1,d:'M6 10l2.5 2.5L14 7'})),entry.reused?l.reused:l.saved),
-        !mode && h('div',{className:'hv_bar'},
+        !mode && h('div',{className:'hv_bar hv_actions'},
           h(PrivateView,{api,t,id:entry.id}),
           entry.template==='api-key' && h(McpConnect,{api,t,id:entry.id,suggestion:entry.suggestion,onChanged:credentialChanged}),
           entry.template==='api-key' && !entry.suggestion && h(CredentialControl,{api,t,id:entry.id,onChanged:credentialChanged}),
-          button(t('edit'),'edit','small'),button(t('remove'),'delete','small danger'),
-          onClose && h('button',{type:'button',className:'hv_btn small',disabled:!!busy,title:l.closeHint,onClick:()=>onClose()},l.close)),
+          shieldAction('edit',t('edit'),()=>void act('edit'),!!busy),
+          shieldAction('delete',t('remove'),()=>void act('delete'),!!busy),
+          onClose && shieldAction('close',l.close,()=>onClose(),!!busy,l.closeHint)),
         error && h('div',{className:'hv_hint'},errorBox(error)),
         mode && h('div',{className:'hv_hint hv_block',onKeyDown:e=>{
           e.stopPropagation()
           if (!busy && e.key==='Escape') {e.preventDefault();close()}
         },onPaste:e=>e.stopPropagation()},
           checking?h('div',{role:'status'},t('working')):locked?h(InlineUnlock,{api,t,onUnlocked:()=>{setLocked(null);setError('')},onCancel:close})
-          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},entry.reused?(t.locale().toLowerCase().startsWith('ru')?'Это существующая запись, а не новая копия. ':'This is an existing entry, not a new copy. '):'',l.confirm),
+          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},entry.reused?l.existing:'',l.confirm),
             h('div',{className:'hv_bar'},button(t('remove'),'confirm','danger'),cancel))
           :h('form',{className:'hv_form',autoComplete:'off',onSubmit:e=>{
             e.preventDefault();e.stopPropagation()

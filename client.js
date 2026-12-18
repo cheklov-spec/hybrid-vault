@@ -8,7 +8,10 @@ window.__ModuleLoader__.load({
     const NS = 'hybrid-vault'
 
     const EN = {
-      tab: 'Vault',
+      revokeFirst:'Revoke DSH access in the entry details first.',duplicateCheckFailed:'Duplicate check unavailable.',
+      linked:'Linked',leaseNotice:'Vault locked. Linked services still have access.',endAccess:'End access',settings:'Vault settings',
+      openPrivate:'Open',choosePrivate:'Choose entry',closePrivate:'Close',secretPlaceholder:'Secret value',passwordPlaceholder:'Password',
+      tab: 'Vault',touchLabel:'Touch ID',
       setupFirst:'Set up Vault to save your first secret.', upgradeFirst:'Upgrade the legacy vault on the Vault tab first.',
       switchForm:'Changing the template will clear what you entered. Continue?',
       title: 'Hybrid Vault',
@@ -90,7 +93,10 @@ window.__ModuleLoader__.load({
     }
 
     const RU = {
-      tab: 'Хранилище',
+      revokeFirst:'Сначала отзовите доступ DSH в деталях записи.',duplicateCheckFailed:'Не удалось проверить дубликаты.',
+      linked:'Привязано',leaseNotice:'Vault закрыт. Разрешённые сервисы ещё имеют доступ.',endAccess:'Завершить доступ',settings:'Настройки Vault',
+      openPrivate:'Открыть',choosePrivate:'Выбрать запись',closePrivate:'Закрыть',secretPlaceholder:'Секретное значение',passwordPlaceholder:'Пароль',
+      tab: 'Хранилище',touchLabel:'Touch ID',
       setupFirst:'Настройте Vault, чтобы сохранить первый секрет.', upgradeFirst:'Обновите старый формат на вкладке «Хранилище».',
       switchForm:'При смене формы введённые значения будут очищены. Продолжить?',
       title: 'Hybrid Vault',
@@ -171,6 +177,49 @@ window.__ModuleLoader__.load({
 
     }
 
+    const ZH = {
+      tab:'凭据库',title:'Hybrid Vault',settings:'凭据库设置',touchLabel:'触控 ID',
+      revokeFirst:'请先在记录详情中撤销 DSH 的访问权限。',duplicateCheckFailed:'无法检查重复记录。',
+      linked:'已关联',leaseNotice:'凭据库已锁定。已授权的服务仍可访问凭据。',endAccess:'终止访问',
+      openPrivate:'打开',choosePrivate:'选择记录',closePrivate:'关闭',secretPlaceholder:'凭据内容',passwordPlaceholder:'密码',
+      setupFirst:'请先设置凭据库，再保存第一条凭据。',upgradeFirst:'请先在“凭据库”选项卡中升级旧版凭据库。',
+      switchForm:'切换模板会清空已输入的内容。继续吗？',lock:'锁定',locked:'凭据库已锁定',loading:'正在加载…',
+      unlockHint:'解锁后即可查看凭据。',lockedAdd:'无需解锁即可添加凭据。查看或编辑已有记录前，请先解锁。',
+      deviceHint:'旧版凭据库 · 使用本机密钥只能读取记录。',readOnly:'只读',unavailable:'无法打开凭据库。请检查文件或从备份恢复。',
+      invalidPassword:'主密码错误或凭据库密钥已损坏。',mismatch:'两次输入的密码不一致。',
+      auditError:'无法使用审计日志。请检查存储权限。',stale:'记录已更改。请关闭编辑器并重新打开记录。',
+      staleRead:'记录已更改。请重新打开后再试。未显示或复制任何内容。',historyError:'聊天卡片历史记录不可用。你仍可在“凭据库”选项卡中管理凭据。',
+      cardLoadError:'无法加载此卡片。请重试以查看状态。',requestDeleted:'记录已删除',duplicate:'名称已被占用。请使用其他名称或编辑已有记录。',
+      invalidFields:'请填写名称和各字段的值。字段名称不能重复。',copy:'复制',copied:'已复制到系统剪贴板',copyError:'剪贴板不可用。请检查应用权限。',
+      fieldKey:'键',custom:'自定义',extra:'添加字段',drop:'移除字段',multiline:'多行',fieldLabel:'字段标签',
+      keep:'留空可保留原值。智能体可以看到名称和字段标签。',publicLabels:'智能体可以看到名称和字段标签。请勿在其中填写敏感信息。',
+      noMatches:'没有匹配的凭据',removed:'已删除',clear:'清空搜索',access:'显示 15 秒',details:'详情',less:'收起',working:'正在处理…',
+      unlock:'解锁',masterPassword:'主密码',confirmPassword:'确认密码',create:'创建凭据库',
+      createHint:'请设置至少 8 个字符的主密码。系统不会保存主密码，忘记后无法找回。',noVault:'尚未创建凭据库',
+      add:'添加凭据',edit:'编辑',remove:'删除',reveal:'显示内容',hide:'隐藏',security:'安全',migrate:'升级凭据库',
+      migrateHint:'升级后，锁定时也能保存新凭据。请为新版凭据库设置并确认密码。旧版凭据库的备份将保留。',
+      cleanup:'已停用钥匙串解锁，但未能移除旧的系统记录。',legacyRisk:'旧设备密钥仍可打开备份。请妥善保管密钥和备份。',
+      keyOn:'启用钥匙串',keyOff:'断开钥匙串',keyOpen:'使用钥匙串解锁',keyError:'无法访问钥匙串。请使用主密码。',
+      keyHint:'可选的 macOS 身份验证方式。仍可使用主密码。',keyMissing:'钥匙串需要受支持且已签名的 macOS 辅助程序。可使用主密码解锁。',
+      touchOpen:'使用触控 ID 解锁',touchOn:'启用触控 ID',touchOff:'停用触控 ID',touchWait:'正在等待触控 ID 验证…',
+      touchSetup:'设置触控 ID',touchFirst:'请先使用主密码解锁，再到凭据库设置中启用触控 ID。',
+      origin:'仅允许此 HTTPS 来源（可选）',originError:'请输入不含路径、凭据或查询参数的 HTTPS 来源，例如 https://api.example.com。',
+      clipFailed:'无法清空剪贴板。请手动清空。',touchUnavailable:'不可用。需要搭载 Apple 芯片的 Mac、macOS 13 或更高版本，且触控 ID 已设置并可用。',
+      touchBeta:'实验性功能',touchForget:'移除已保存的触控 ID 绑定',touchHint:'使用指纹或主密码解锁。',
+      touchEnabled:'如果指纹有变，请使用主密码解锁并重新设置触控 ID。',touchDisabled:'已停用触控 ID。',
+      touchMissing:'已设置触控 ID，但在这台 Mac 上不可用。请使用主密码。',touchError:'触控 ID 解锁失败。请使用主密码。如果指纹有变，请重新设置触控 ID。',
+      touchChangeError:'未能更改触控 ID 设置。主密码仍然有效。',upgraded:'凭据库已升级。现在锁定时也能保存凭据。',continuedFallback:'已保存。如有需要，请手动返回任务。',
+      cancel:'取消',save:'保存',saving:'正在保存…',saved:'已保存',resumeTask:'继续',search:'搜索凭据',empty:'还没有凭据。请添加一条，或让智能体打开安全输入表单。',
+      fieldTitle:'名称',fieldApiUrl:'API 地址',fieldApiKey:'API 密钥',databaseUrl:'数据库连接地址',secretUrl:'私密链接',privateKey:'私钥（PEM）',sshKey:'SSH 私钥',
+      oauthToken:'OAuth 令牌',webhookUrl:'Webhook 地址',botToken:'机器人令牌',duplicates:'重复记录',duplicateGroup:'重复组',
+      privateTitle:'私密查看',privateHint:'请手动显示或复制。凭据内容不会发送到聊天中。',fieldUsername:'用户名',fieldPassword:'密码',fieldValue:'值',
+      template:'模板',templateKeyValue:'键值对',templateApiKey:'API 密钥',templateApiUrlKey:'API 地址和密钥',templateUsernamePassword:'用户名和密码',required:'必填',
+      removeConfirm:'确定要删除此凭据吗？此操作无法撤销。',requestTitle:'安全输入',requestSave:'保存到凭据库',
+      requestUnavailable:'此表单已失效。请让智能体创建新表单。',preparing:'正在准备安全表单…',requestDismissed:'已忽略',requestExpired:'表单已过期',retry:'重试',
+      vaultLockedShort:'请在“凭据库”选项卡中解锁 Hybrid Vault。',insertFailed:'草稿已更改或输入框正忙。请重新打开选择器后再试。',
+      done:'完成',dismiss:'忽略',error:'操作失败',
+    }
+
     const CSS = `
       .hv_root, .hv_pending { color:var(--dsw-alias-label-primary); font-size:13px; line-height:1.5; box-sizing:border-box; overflow-wrap:anywhere; }
       .hv_root { width:100%; max-width:860px; height:100%; overflow:auto; margin:auto; padding:22px clamp(14px,4%,36px) 48px; isolation:isolate; }
@@ -183,7 +232,31 @@ window.__ModuleLoader__.load({
       .hv_group { padding:0; gap:0; }
       .hv_pending { margin:8px 0; }
       .hv_welcome { box-sizing:border-box; width:calc(100% - 32px);max-width:var(--dsh-chat-content-width,760px);margin:6px auto; padding:10px 14px; gap:8px;overflow-wrap:anywhere; }
-      .hv_shield_dock { width:calc(100% - 32px);max-width:var(--dsh-chat-content-width,760px);margin:4px auto;max-height:36vh;overflow:auto;overflow-wrap:anywhere; }
+      .hv_shield_dock {
+        --hv-inset:var(--dsh-composer-dock-inset,4px);
+        box-sizing:border-box;flex:none;margin:0 auto;max-height:36vh;overflow:auto;overflow-wrap:anywhere;
+        width:calc(100% - 2 * var(--dsh-composer-side-clearance,8px) - 4 * var(--hv-inset));
+        max-width:calc(var(--dsh-composer-card-max-width,760px) - 4 * var(--hv-inset));
+        border-radius:var(--dsw-radius-md,10px);background:var(--dsw-specific-menu,var(--dsw-alias-card-fill));
+        --dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-panel);
+        backdrop-filter:var(--dsw-menu-backdrop-filter);color:var(--dsw-alias-label-primary);
+      }
+      .hv_shield_dock:has(.hv_receipt) { min-height:min(36px,36vh); }
+      .hv_shield_dock .hv_receipt,.hv_shield_dock > .hv_line,.hv_shield_dock > .hv_bar {
+        box-sizing:border-box;min-height:36px;margin:0;padding:4px 5px 4px 12px;border:0;gap:6px 10px;
+      }
+      .hv_shield_dock > div + div { border-top:1px solid var(--dsw-alias-border-l1); }
+      .hv_shield_dock .hv_receipt strong { flex:1 1 92px;font-size:13px;line-height:24px; }
+      .hv_shield_dock .hv_receipt > code { color:var(--dsw-alias-label-primary-dimmed); }
+      .hv_shield_dock .hv_actions { margin-inline-start:auto;justify-content:flex-end; }
+      .hv_shield_dock .hv_icon,.hv_shield_dock .hv_private_eye.hv_btn {
+        display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;
+        padding:0;border:0;border-radius:999px;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;
+      }
+      .hv_shield_dock .hv_icon:enabled:hover,.hv_shield_dock .hv_private_eye.hv_btn:hover { background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary); }
+      .hv_shield_dock .hv_icon.hv_delete:enabled:hover { color:var(--dsw-alias-state-error-primary); }
+      .hv_shield_dock .hv_icon:focus-visible { outline:2px solid var(--dsw-alias-link);outline-offset:-2px; }
+      .hv_shield_dock .hv_icon:disabled { opacity:.4;cursor:default; }
       .hv_setup_dialog { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-card-fill); border:0; border-radius:14px; width:min(420px,90vw); padding:0; max-height:85vh; overflow:auto; margin:auto; }
       .hv_setup_dialog::backdrop { background:color-mix(in srgb,var(--dsw-alias-label-primary) 24%,transparent); }
       .hv_setup_dialog .hv_card { padding:22px; }
@@ -248,16 +321,21 @@ window.__ModuleLoader__.load({
     function localeId(ctx) {
       try {
         const snap = typeof ctx.locale.getLocale === 'function' ? ctx.locale.getLocale() : ctx.locale.getSnapshot()
-        return String((snap && (snap.active || snap.id || snap.locale)) || 'en')
+        return typeof snap==='string'?snap:String((snap && (snap.active || snap.id || snap.locale)) || 'en')
       } catch {
         return 'en'
       }
     }
 
+    function uiLang(t) {
+      const language=t.locale().toLowerCase().split(/[-_]/,1)[0]
+      return language==='ru' || language==='zh' ? language : 'en'
+    }
+
     function makeT(ctx) {
-      const dict = () => (localeId(ctx).toLowerCase().startsWith('ru') ? RU : EN)
+      const dictionaries={en:EN,ru:RU,zh:ZH}
       function t(key, fallback) {
-        return dict()[key] || fallback || key
+        return dictionaries[uiLang(t)][key] || fallback || key
       }
       t.locale=()=>localeId(ctx)
       return t
@@ -430,10 +508,10 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function formatTime(value) {
+    function formatTime(value,t) {
       if (!value) return '—'
       const date = new Date(value)
-      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString()
+      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString(uiLang(t))
     }
 
     /** Text carried by a settled tool result, whichever shape the record has. */
@@ -473,7 +551,7 @@ window.__ModuleLoader__.load({
       return /HISTORY_UNAVAILABLE|history (is )?unavailable/i.test(`${error?.code} ${error?.message}`)
     }
     function errorText(error, t) {
-      if (/DSH_LINKED|Revoke DSH/i.test(`${error?.code} ${error?.message}`)) return t.locale().toLowerCase().startsWith('ru')?'Сначала отзовите доступ DSH в деталях записи.':'Revoke DSH access in the entry details first.'
+      if (/DSH_LINKED|Revoke DSH/i.test(`${error?.code} ${error?.message}`)) return t('revokeFirst')
       if (/INVALID_ORIGIN|invalid origin/i.test(`${error?.code} ${error?.message}`)) return t('originError')
       // Do not display server text, paths or values supplied by the transport.
       const message = `${error?.code} ${error?.message}`
@@ -493,7 +571,7 @@ window.__ModuleLoader__.load({
     for (const key of Object.values(secretShapes))fieldKeys[key]=key
     function fieldLabel(t, item) {
       if (Object.values(secretShapes).includes(item.name))return t(item.name)
-      if (Object.hasOwn(fieldKeys, item.name) && (!item.label || /^(Key|Value|API URL|API Key|Username|Password)$/i.test(item.label))) {
+      if (Object.hasOwn(fieldKeys, item.name) && (!item.label || [EN,RU,ZH].some(dict=>dict[fieldKeys[item.name]]===item.label) || /^(Key|Value|API URL|API Key|Username|Password)$/i.test(item.label))) {
         return t(fieldKeys[item.name])
       }
       return item.label || item.name
@@ -547,6 +625,12 @@ window.__ModuleLoader__.load({
     }
     const comparable = title => title.trim().normalize('NFKC').toLowerCase()
     const organizeText = {
+      zh:{
+        favorites:'收藏',favorite:'已收藏',category:'分类',categories:'所有分类',tag:'标签',addTag:'+ 标签',removeTag:'移除标签',
+        search:'按名称、类型、分类或标签搜索',expires:'有效期至（含当日，UTC）',expiry:'有效期',all:'不限有效期',soon:'30 天内到期',
+        expired:'已过期',until:'有效期至',overdue:'已过期',clear:'重置',invalid:'请检查分类（最多 60 个字符）、标签（最多 10 个，每个最多 32 个字符）和日期。',
+        generate:'生成密码',generated:'已生成 24 个字符的密码，未复制到剪贴板。',failed:'无法安全生成密码。请手动输入。',show:'显示密码 15 秒',hide:'隐藏密码',
+      },
       ru:{
         favorites:'Избранное', favorite:'В избранном', category:'Категория', categories:'Все категории',
         tag:'Тег', addTag:'+ Тег', removeTag:'Убрать тег', search:'Поиск по названию, типу, категории и тегам',
@@ -625,6 +709,14 @@ window.__ModuleLoader__.load({
       return record.value
     }
     const settingsText = {
+      zh:{
+        setup:'设置触控 ID',step:'第 1 步，共 2 步。先使用主密码解锁，再在这台 Mac 上确认触控 ID。',
+        next:'解锁并继续',last:'第 2 步，共 2 步。启用触控 ID 并按 macOS 的提示操作。',
+        idle:'自动锁定',minutes:'分钟',off:'关闭',on:'开启',after:'闲置多久后锁定',
+        change:'更改主密码',current:'当前密码',nextPassword:'新密码',repeat:'确认新密码',
+        hint:'密码至少需要 8 个字符。请保留旧密码，以便打开旧备份。',same:'新密码不能与当前密码相同。',
+        updated:'主密码已更改。',failed:'无法确认密码是否已更改。请检查当前密码后重试。',idleFailed:'无法确认自动锁定间隔。请检查设置后重试。',
+      },
       en:{
         setup:'Set up Touch ID', step:'Step 1 of 2. Unlock with your master password. Then confirm Touch ID on this Mac.',
         next:'Unlock and continue', last:'Step 2 of 2. Switch on Touch ID and follow the macOS prompt.',
@@ -644,8 +736,14 @@ window.__ModuleLoader__.load({
         idleFailed:'Не удалось сохранить интервал блокировки.'
       },
     }
-    function settingsLocale(t) { return t.locale().toLowerCase().startsWith('ru') ? settingsText.ru : settingsText.en }
+    function settingsLocale(t) { return settingsText[uiLang(t)] }
     const introText = {
+      zh:{title:'设置 Hybrid Vault',why:'将密钥和密码保存在本机。聊天时只需选择记录，无需发送凭据本身。',
+        later:'稍后设置',path:'随时可以在“凭据库”选项卡中继续设置。',safety:'请勿在聊天中发送主密码。仅在此表单中输入，并另行妥善保管。',
+        ready:'凭据库已创建',offer:'要在这台 Mac 上启用实验性的触控 ID 解锁吗？仍可使用主密码。',skip:'暂不启用',done:'完成',enabled:'已启用触控 ID',
+        next:'在凭据库中添加第一条记录，或返回请求卡片。换设备前，请在凭据库设置中创建备份。',
+        exists:'凭据库已设置。请在“凭据库”选项卡中解锁。',fail:'无法确认是否已创建。请先查看“凭据库”选项卡再重试。',
+        cancelled:'凭据库已创建。暂未启用触控 ID，稍后可在凭据库设置中启用。'},
       ru:{title:'Настроить Hybrid Vault',why:'Храните ключи и пароли на этом устройстве. В чате можно выбрать запись вместо отправки секрета.',
         later:'Позже',path:'Продолжить можно в любой момент на вкладке Vault.',
         safety:'Не отправляйте мастер-пароль сообщением. Введите его только в этой форме и сохраните отдельно.',
@@ -661,7 +759,7 @@ window.__ModuleLoader__.load({
         exists:'Vault is already set up. Open the Vault tab to unlock it.',fail:'Could not confirm setup. Check the Vault tab before retrying.',
         cancelled:'Your vault is ready. Touch ID was not enabled. You can enable it later in Vault settings.'},
     }
-    const intro=t=>introText[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+    const intro=t=>introText[uiLang(t)]
     function touchMode(state) {
       if (!state?.exists || state.format!==2 || state.keychain || state.touchAvailable!==true) return 'hidden'
       return state.touchId?'unlock':'setup'
@@ -742,7 +840,7 @@ window.__ModuleLoader__.load({
     function VaultPanel({ api, t }) {
       const [welcomeStep,setWelcomeStep]=React.useState(null)
       const settings = settingsLocale(t)
-      const org = t.locale().toLowerCase().startsWith('ru') ? organizeText.ru : organizeText.en
+      const org = organizeText[uiLang(t)]
       const [filters,setFilters] = React.useState({})
       const [today,setToday] = React.useState(()=>new Date().toISOString().slice(0,10))
       const [showDraftPassword,setShowDraftPassword] = React.useState(false)
@@ -812,7 +910,7 @@ window.__ModuleLoader__.load({
             catch {
               const now=await api.status()
               if(!now.unlocked || now.accessEpoch!==state.accessEpoch)throw Error('VAULT_LOCKED')
-              if(check===generation.current)setError(t.locale().toLowerCase().startsWith('ru')?'Не удалось проверить дубликаты.':'Duplicate check unavailable.')
+              if(check===generation.current)setError(t('duplicateCheckFailed'))
             }
           }
           if (check !== generation.current) return
@@ -1052,7 +1150,7 @@ window.__ModuleLoader__.load({
           h('div', { className:'hv_line' },
             h('button', { type:'button', className:'hv_name', 'aria-expanded':expandedHere, onClick:toggle, disabled:pending },
               h('strong',null,entry.favorite && h('span',{'aria-label':org.favorite,role:'img'},'★ '),name),
-              h('small',null,`${templateLabel(t,entry.template)} · ${formatTime(entry.updatedAt)}`),
+              h('small',null,`${templateLabel(t,entry.template)} · ${formatTime(entry.updatedAt,t)}`),
               duplicateIds.has(entry.id) && h('small',{className:'hv_due'},`${t('duplicateGroup')} ${duplicateIds.get(entry.id)} · …${entry.id.slice(-6)}`),
               labels && h('small',null,labels),
               entry.expiresOn && h('small',{className:expiry==='expired'?'hv_expired':expiry?'hv_due':''},
@@ -1060,7 +1158,7 @@ window.__ModuleLoader__.load({
             h('div', { className:'hv_bar' },
               button(t(expandedHere ? 'less':'details'),toggle,'small',{'aria-expanded':expandedHere}),
               canAdd && button(t('edit'),() => { closeEditor(); setDraft({ ...entry, values:{} }) },'small'),
-              entry.linked ? h('span',{className:'hv_meta'},'DSH · ',t.locale().toLowerCase().startsWith('ru')?'Привязано':'Linked') : canAdd && button(t('remove'),() => { closeEditor(); setDeleting(entry.id) },'small danger'))),
+              entry.linked ? h('span',{className:'hv_meta'},'DSH · ',t('linked')) : canAdd && button(t('remove'),() => { closeEditor(); setDeleting(entry.id) },'small danger'))),
           expandedHere && status.format===2 && ['api-key','api-url-key'].includes(entry.template) && h('div',{className:'hv_bar'},
             h(McpConnect,{api,t,id:entry.id,onChanged:refresh}),h(CredentialControl,{api,t,id:entry.id,onChanged:refresh})),
           deleting === entry.id && h('div', { className:'hv_value', role:'alert' },
@@ -1106,8 +1204,8 @@ window.__ModuleLoader__.load({
         status?.auditError && errorBox(t('auditError')),
         status?.historyError && errorBox(t('historyError')),
         !open && status?.hasLeases && h('div',{className:'hv_bar'},
-          h('span',{className:'hv_meta'},t.locale().toLowerCase().startsWith('ru')?'Vault закрыт. Разрешённые сервисы ещё имеют доступ.':'Vault locked. Linked services still have access.'),
-          button(t.locale().toLowerCase().startsWith('ru')?'Завершить доступ':'End access',()=>run('lock',async()=>{await api.lock();await refresh()}))),
+          h('span',{className:'hv_meta'},t('leaseNotice')),
+          button(t('endAccess'),()=>run('lock',async()=>{await api.lock();await refresh()}))),
         !status && (error ? button(t('retry'),() => run('refresh',refresh)) : h('p',{className:'hv_note'},t('loading'))),
         status?.state === 'corrupt' ? errorBox(t('unavailable')) : status && !open && !draft && auth(),
         draft && canAdd && editor(),
@@ -1124,7 +1222,7 @@ window.__ModuleLoader__.load({
 
     function SecurityPanel({api,t,status,refresh,run,busy,touch,setupTouch,setSetupTouch}) {
       const labels=settingsLocale(t)
-      const monitoring=recoveryLabels[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const monitoring=recoveryLabels[uiLang(t)]
       const editable=status.unlocked && status.format===2
       const [expanded,setExpanded]=React.useState(setupTouch)
       const [changing,setChanging]=React.useState(false)
@@ -1204,20 +1302,20 @@ window.__ModuleLoader__.load({
       const showTouch=editable && touchMode(status)!=='hidden'
       const showKey=!status.touchId && status.keychainAvailable
       const action=!status.unlocked?'unlock':status.keychain?'disable':'enable'
-      const summary=[showTouch && status.touchId?`Touch ID: ${labels.on}`:null,`${labels.idle}: ${idleLabel(idle)}`].filter(Boolean).join(' · ')
+      const summary=[showTouch && status.touchId?`${t('touchLabel')}: ${labels.on}`:null,`${labels.idle}: ${idleLabel(idle)}`].filter(Boolean).join(' · ')
       return h('section',{className:'hv_card hv_settings'},
         editable ? h('button',{type:'button',className:'hv_btn hv_line','aria-expanded':expanded,disabled:pending,
           onClick:()=>{resetSettings();setExpanded(!expanded)}},
-          h('strong',null,t.locale().toLowerCase().startsWith('ru')?'Настройки Vault':'Vault settings'),h('span',{className:'hv_meta'},summary,' ',h('span',{'aria-hidden':true},expanded?'▴':'▾')))
+          h('strong',null,t('settings')),h('span',{className:'hv_meta'},summary,' ',h('span',{'aria-hidden':true},expanded?'▴':'▾')))
           : h('h3',{className:'hv_row'},t('security')),
         (!editable || expanded) && h('div',{className:'hv_settings_body'},
         guide && showTouch && !status.touchId && h('div',{className:'hv_notice',role:'status'},labels.last),
         editable && h('div',{className:'hv_bar'},h('button',{
-          ref:enableButton,type:'button',role:'switch','aria-checked':Boolean(status.touchId),'aria-label':'Touch ID',
+          ref:enableButton,type:'button',role:'switch','aria-checked':Boolean(status.touchId),'aria-label':t('touchLabel'),
           className:'hv_btn hv_switch',disabled:pending || !showTouch,onClick:()=>{
             resetSettings();void touch(status.touchId?'disable':'enable')
           },
-        },h('span',{className:'hv_switch_track','aria-hidden':true}),busy==='touch'?t('working'):'Touch ID'),
+        },h('span',{className:'hv_switch_track','aria-hidden':true}),busy==='touch'?t('working'):t('touchLabel')),
           h('span',{className:'hv_meta'},t('touchBeta')),
           !showTouch && status.touchId && h('button',{className:'hv_btn',type:'button',disabled:pending,
             onClick:()=>{resetSettings();void touch('disable')}},t('touchForget'))),
@@ -1253,7 +1351,21 @@ window.__ModuleLoader__.load({
     }
 
     const recoveryLabels={
+      zh:{
+        watch:'正在监测 Mac 睡眠和锁屏。离开前请手动锁定凭据库。',noWatch:'无法监测睡眠和锁屏。请手动锁定凭据库。',
+        clipboard:'清空剪贴板',off:'从不',seconds:'秒',clipboardNote:'需要保持 DSH 窗口打开并允许访问剪贴板。不会清除剪贴板历史记录。',
+        changed:'已保存剪贴板设置。',changeError:'无法保存剪贴板设置。',backup:'备份',download:'下载备份',choose:'导入',
+        hint:'使用主密码加密。不包含触控 ID 和历史记录。',importHint:'请输入创建此备份时使用的主密码。',
+        downloadError:'无法准备备份。请确认凭据库已解锁。',file:'.hvbackup 文件（最大 12 MiB）',fileError:'请选择大小不超过 12 MiB 的非空 .hvbackup 文件。',
+        password:'备份主密码',verify:'验证备份',verifyError:'无法验证备份。请检查文件和密码。',verified:'备份验证成功。记录数：',confirm:'添加记录',
+        warn:'不会覆盖已有记录，可能出现重复记录。请在 60 秒内确认。',expired:'确认已超时。请重新验证备份。',done:'已添加记录数：',
+        importError:'无法确认是否已导入。请检查记录列表后再试。',renamed:'将重命名的记录数：',
+        activity:'操作日志',refresh:'刷新',empty:'暂无操作记录。',activityError:'无法加载操作日志。',ok:'成功',failed:'失败',other:'凭据库事件',
+        actions:{init:'创建凭据库',migrate:'升级凭据库',unlock:'解锁',lock:'锁定',save:'保存',remove:'删除',reveal:'访问凭据',use:'使用凭据',
+          'approved-use':'已授权使用','lock-mode':'更改安全模式','write-attempt':'尝试写入',backup:'备份',restore:'从备份恢复',import:'导入',copy:'复制'},
+      },
       ru:{
+        renamed:'Будут переименованы: ',
         watch:'Vault отслеживает сон и блокировку Mac. Перед уходом заблокируйте Vault вручную.',
         noWatch:'Сон и блокировка экрана не отслеживаются. Блокируйте Vault вручную.',
         clipboard:'Очистка буфера обмена',off:'Не очищать',seconds:'с',
@@ -1276,6 +1388,7 @@ window.__ModuleLoader__.load({
           'lock-mode':'Смена режима защиты','write-attempt':'Попытка записи',backup:'Резервная копия',restore:'Восстановление из копии',import:'Импорт',copy:'Копирование'},
       },
       en:{
+        renamed:'Will be renamed: ',
         watch:'Mac sleep and screen lock monitoring is active. Lock Vault before leaving.',
         noWatch:'Screen lock and sleep detection unavailable. Lock Vault manually.',
         clipboard:'Clear clipboard',off:'Never',seconds:'s',
@@ -1299,7 +1412,7 @@ window.__ModuleLoader__.load({
       },
     }
     function RecoveryPanel({api,t,status,refresh,run,busy}) {
-      const l=recoveryLabels[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const l=recoveryLabels[uiLang(t)]
       const [events,setEvents]=React.useState(null)
       const [importing,setImporting]=React.useState(false)
       const [selected,setSelected]=React.useState(null)
@@ -1418,7 +1531,7 @@ window.__ModuleLoader__.load({
             h('div',{className:'hv_bar'},button(busy==='previewBackup'?t('working'):l.verify,undefined,
               {type:'submit',className:'hv_btn primary',disabled:pending || !selected || !password}),button(t('cancel'),()=>resetImport()))),
           preview && h('div',{className:'hv_block'},h('strong',{role:'status'},`${l.verified} ${preview.count}`),
-            h('span',{className:'hv_meta'},selected?.name,' · ',l===recoveryLabels.ru?'Будут переименованы: ':'Will be renamed: ',preview.renamed),
+            h('span',{className:'hv_meta'},selected?.name,' · ',l.renamed,preview.renamed),
             preview.count>0 && h('p',{className:'hv_note'},l.warn),
             h('div',{className:'hv_bar'},preview.count>0 && button(l.confirm,confirmImport,{className:'hv_btn primary'}),button(t('cancel'),()=>resetImport()))),
           busy==='importBackup' && h('span',{role:'status'},t('working'))),
@@ -1429,7 +1542,7 @@ window.__ModuleLoader__.load({
           events && !events.length && h('p',{className:'hv_note'},l.empty),
           events?.length>0 && h('div',{style:{maxHeight:'16rem',overflow:'auto'}},events.map(({at,action,ok},i)=>
             h('div',{className:'hv_line hv_meta',key:i},
-              h('span',null,Number.isFinite(Date.parse(at))?formatTime(at):'—'),
+              h('span',null,Number.isFinite(Date.parse(at))?formatTime(at,t):'—'),
               h('span',null,Object.hasOwn(l.actions,action)?l.actions[action]:l.other),
               h('span',{className:ok===false?'hv_err':undefined},ok===true?l.ok:ok===false?l.failed:'—'))))))
     }
@@ -1437,6 +1550,12 @@ window.__ModuleLoader__.load({
     // ── Secure form requested by the agent ──────────────────────────────────
 
     const cardLabels = {
+      zh: {
+        existing:'从凭据库选择',create:'输入新凭据',selected:'已选择',stale:'记录已更改',label:'匹配的记录',placeholder:'选择记录',choose:'选择',refresh:'刷新',
+        empty:'没有匹配的记录。你可以输入新凭据。',reference:'点击“继续”后，智能体只会收到引用。使用凭据需另行授权。',
+        resumeLocked:'要继续，请在“凭据库”选项卡中解锁，然后点击“刷新”。',manual:'无法自动继续。请手动返回任务。',
+        unlock:'请在“凭据库”选项卡中解锁，然后点击“刷新”。',loadingError:'无法加载匹配的记录。请刷新或输入新凭据。',touchError:'凭据库仍处于锁定状态。请重试或打开“凭据库”选项卡。',
+      },
       ru: {
         existing:'Выбрать из хранилища', create:'Ввести новые данные', selected:'Выбрано', stale:'Запись изменена',
         label:'Подходящие записи', placeholder:'Выберите запись', choose:'Выбрать', refresh:'Обновить',
@@ -1460,7 +1579,7 @@ window.__ModuleLoader__.load({
         touchError:'The vault is still locked. Try again or open the Vault tab.',
       },
     }
-    const cardText = t => t.locale().toLowerCase().startsWith('ru') ? cardLabels.ru : cardLabels.en
+    const cardText = t => cardLabels[uiLang(t)]
 
     // Like Deliverables, publish turn-local data from matched session events.
     // Never use tool arguments or a global pending list to construct a form.
@@ -1738,7 +1857,7 @@ window.__ModuleLoader__.load({
             value: values[item.name] ?? '', disabled, required: true,
             spellCheck: false, autoCorrect: 'off', autoCapitalize: 'none',
             autoComplete: sensitive ? 'new-password' : 'off',
-            placeholder: item.placeholder,
+            placeholder: request.template==='custom'?item.placeholder:item.placeholder==='Secret value'?t('secretPlaceholder'):item.placeholder==='Password'?t('passwordPlaceholder'):item.placeholder,
             onChange(event) {
               const value = event.target.value
               setValues((prev) => ({ ...prev, [item.name]: value }))
@@ -1772,7 +1891,7 @@ window.__ModuleLoader__.load({
       const unsafe=s=>known.test(s) || risky.test(s)
       const fail=()=>{throw new Error('Unsupported credential syntax')}
       const items=[],ranges=[],residual=[]
-      const brands={notion:'Notion',figma:'Figma',github:'GitHub',githubcopilot:'GitHub',gitlab:'GitLab',slack:'Slack',openai:'OpenAI',anthropic:'Anthropic',npm:'npm',linear:'Linear',google:'Google',hapy:'Hapy',telegram:'Telegram',hilight:'Hilight',deepseek:'DeepSeek',jira:'Jira',supabase:'Supabase',cloudflare:'Cloudflare'}
+      const brands={crm:'CRM',notion:'Notion',figma:'Figma',github:'GitHub',githubcopilot:'GitHub',gitlab:'GitLab',slack:'Slack',openai:'OpenAI',anthropic:'Anthropic',npm:'npm',linear:'Linear',google:'Google',hapy:'Hapy',telegram:'Telegram',hilight:'Hilight',deepseek:'DeepSeek',jira:'Jira',supabase:'Supabase',cloudflare:'Cloudflare'}
       // Titles may be visible to the agent. Only use a short hostname label,
       // a known brand or a known issuer. Never interpolate arbitrary prose.
       function service(origin,server) {
@@ -2161,6 +2280,7 @@ window.__ModuleLoader__.load({
         changed:'Сохранено', settingsError:'Не удалось сохранить настройки Shield.',
         saved:'Сохранено в Vault', reused:'Уже в Vault', replace:'Новое значение (пусто — оставить текущее)',
         publicTitle:'Название видно агенту. Не включайте в него секрет.',
+        revokeFirst:'Сначала отзовите доступ DSH.',existing:'Это существующая запись, а не новая копия. ',
         confirm:'Удалить запись из Vault? Ссылки на неё перестанут работать. Удаление не отзывает ключ на сервере.',
         locked:'Разблокируйте Vault, чтобы продолжить.',
         close:'Закрыть', closeHint:'Скрыть карточку, не удаляя запись',
@@ -2186,6 +2306,7 @@ window.__ModuleLoader__.load({
         changed:'Saved', settingsError:'Could not save Shield settings.',
         saved:'Saved in Vault', reused:'Already in Vault', replace:'New value (leave empty to keep the current value)',
         publicTitle:'The agent can see the name. Never put a secret in it.',
+        revokeFirst:'Revoke DSH access first.',existing:'This is an existing entry, not a new copy. ',
         confirm:'Delete this Vault entry? Its references will stop working. This does not revoke the key on the server.',
         locked:'Unlock Vault to continue.',
         close:'Close', closeHint:'Hide this card without deleting the entry',
@@ -2198,8 +2319,34 @@ window.__ModuleLoader__.load({
         stale:'Entry changed or deleted. Open the current version on the Vault tab.',
         touchFailed:'Touch ID did not confirm access. Try again or use your master password.',
       },
+      zh: {
+        protect:'检查粘贴的文本',
+        hint:'Shield 不检查手动输入的内容或文件，也可能漏掉粘贴内容中的敏感信息。',
+        off:'粘贴的敏感信息会原样出现在草稿中。',
+        autoSave:'自动保存',
+        autoHint:'即使 Vault 已锁定也能保存。聊天草稿中只会插入引用。',
+        confirmHint:'Shield 会在保存前征求你的同意。',
+        warn:'拦截可疑的粘贴内容',
+        warnHint:'如果无法确定内容是否敏感，Shield 会阻止粘贴。',
+        warnOff:'无法确定是否敏感的内容会原样出现在草稿中。',
+        changed:'已保存',settingsError:'无法保存 Shield 设置。',
+        saved:'已保存到 Vault',reused:'Vault 中已有此记录',replace:'新值（留空则保留原值）',
+        publicTitle:'智能体可以看到名称，请勿在名称中填写敏感信息。',
+        revokeFirst:'请先撤销 DSH 的访问权限。',existing:'这是已有的记录，并非新建的副本。',
+        confirm:'要从 Vault 中删除这条记录吗？所有指向它的引用都将失效，但服务器上的密钥不会被撤销。',
+        locked:'请解锁 Vault 后继续。',
+        close:'关闭',closeHint:'隐藏卡片，保留记录',
+        usePassword:'使用主密码',unlockTitle:'解锁 Hybrid Vault',
+        privateInput:'请仅在此窗口输入主密码。密码不会发送到聊天中。',
+        passwordFailed:'无法解锁 Vault，请检查主密码。',
+        noDialog:'请打开 Vault 标签页进行解锁。',
+        lockedAgain:'Vault 已锁定，未保存的输入已清除。',
+        failed:'无法确认操作结果，请在 Vault 标签页中检查记录。',
+        stale:'记录已更改或删除，请在 Vault 标签页中查看最新记录。',
+        touchFailed:'Touch ID 验证未通过，请重试或使用主密码。',
+      },
     }
-    const shieldUiLocale = t => t.locale().toLowerCase().startsWith('ru') ? shieldUiText.ru : shieldUiText.en
+    const shieldUiLocale = t => shieldUiText[uiLang(t)]
 
     function ShieldSettings({api,t,status,refresh,run,busy}) {
       const l=shieldUiLocale(t)
@@ -2331,6 +2478,15 @@ window.__ModuleLoader__.load({
               h('button',{type:'button',className:'hv_btn',disabled:!!busy,onClick:dismiss},t('cancel'))))))
     }
 
+    function shieldAction(kind,label,onClick,disabled=false,title=label) {
+      const path={
+        edit:'M14 5l5 5M4 20l5-1L20 8a2.1 2.1 0 0 0 0-3l-1-1a2.1 2.1 0 0 0-3 0L5 15z',
+        delete:'M3 6h18M9 6V3h6v3M5.5 6l1 13a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7',
+        close:'M5 5l14 14M19 5L5 19',
+      }[kind]
+      return h('button',{type:'button',className:`hv_icon hv_${kind}`,title,'aria-label':label,disabled,onClick},
+        h('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:path})))
+    }
     function ShieldReceipt(props) {
       const {id,revision}=props.entry
       const first=React.useRef({id,revision})
@@ -2414,7 +2570,7 @@ window.__ModuleLoader__.load({
         } catch (failure) {
           if (!live.current) return
           const reason=`${failure?.code} ${failure?.message}`
-          if (/DSH_LINKED|Revoke DSH/i.test(reason)) {close();setError(t.locale().toLowerCase().startsWith('ru')?'Сначала отзовите доступ DSH.':'Revoke DSH access first.')}
+          if (/DSH_LINKED|Revoke DSH/i.test(reason)) {close();setError(l.revokeFirst)}
           else if (/STALE_ENTRY|NOT_FOUND|not found|record has changed/i.test(reason)) {close();setError(l.stale)}
           else if (/VAULT_LOCKED|vault is locked/i.test(reason)) {requireAccess();setError(l.lockedAgain)}
           else {close();setError(l.failed)}
@@ -2428,24 +2584,28 @@ window.__ModuleLoader__.load({
       const checking=busy==='edit' || busy==='delete'
       const changed=title.trim()!==entry.title || !!value
       return h('section',{className:'hv_receipt','aria-busy':!!busy},
+        h('svg',{width:14,height:14,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:1.35,strokeLinejoin:'round',
+          style:{flex:'none',color:'var(--dsw-alias-label-tertiary)'},'aria-hidden':true},
+          h('path',{d:'M8 1.25 14 3.5v4c0 3.35-2.45 5.85-6 7.25-3.55-1.4-6-3.9-6-7.25v-4Z'})),
         h('strong',{title:entry.title},entry.title),h('code',null,entry.mask),
         h('span',{className:'hv_notice hv_saved_badge',role:'status'},
           h('svg',{width:16,height:16,viewBox:'0 0 20 20',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
             h('circle',{cx:10,cy:10,r:8,opacity:0.45}),
             h('path',{className:animate?'hv_saved_check':undefined,pathLength:1,d:'M6 10l2.5 2.5L14 7'})),entry.reused?l.reused:l.saved),
-        !mode && h('div',{className:'hv_bar'},
+        !mode && h('div',{className:'hv_bar hv_actions'},
           h(PrivateView,{api,t,id:entry.id}),
           entry.template==='api-key' && h(McpConnect,{api,t,id:entry.id,suggestion:entry.suggestion,onChanged:credentialChanged}),
           entry.template==='api-key' && !entry.suggestion && h(CredentialControl,{api,t,id:entry.id,onChanged:credentialChanged}),
-          button(t('edit'),'edit','small'),button(t('remove'),'delete','small danger'),
-          onClose && h('button',{type:'button',className:'hv_btn small',disabled:!!busy,title:l.closeHint,onClick:()=>onClose()},l.close)),
+          shieldAction('edit',t('edit'),()=>void act('edit'),!!busy),
+          shieldAction('delete',t('remove'),()=>void act('delete'),!!busy),
+          onClose && shieldAction('close',l.close,()=>onClose(),!!busy,l.closeHint)),
         error && h('div',{className:'hv_hint'},errorBox(error)),
         mode && h('div',{className:'hv_hint hv_block',onKeyDown:e=>{
           e.stopPropagation()
           if (!busy && e.key==='Escape') {e.preventDefault();close()}
         },onPaste:e=>e.stopPropagation()},
           checking?h('div',{role:'status'},t('working')):locked?h(InlineUnlock,{api,t,onUnlocked:()=>{setLocked(null);setError('')},onCancel:close})
-          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},entry.reused?(t.locale().toLowerCase().startsWith('ru')?'Это существующая запись, а не новая копия. ':'This is an existing entry, not a new copy. '):'',l.confirm),
+          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},entry.reused?l.existing:'',l.confirm),
             h('div',{className:'hv_bar'},button(t('remove'),'confirm','danger'),cancel))
           :h('form',{className:'hv_form',autoComplete:'off',onSubmit:e=>{
             e.preventDefault();e.stopPropagation()
@@ -2481,6 +2641,18 @@ window.__ModuleLoader__.load({
         confirm:'Allow access',revoke:'Confirm revocation',removal:'Disconnect this service? The key stays in Vault and on the server.',
         failed:'Could not verify the result. Refresh the status.',updated:'Link saved.',removed:'Access revoked.'
       },
+      zh:{
+        open:'DSH 访问权限',close:'关闭',refresh:'刷新',service:'服务',mode:'访问模式',
+        states:{vault:'仅保存在 Vault 中',linked:'已关联',missing:'DSH 中缺少引用',conflict:'引用不匹配。你可以撤销本地访问权限。'},
+        active:'访问权限已生效',inactive:'访问权限未生效',
+        session:'自动锁定后仍可继续访问，最长至解锁后 8 小时。手动锁定会结束会话。',
+        unlocked:'使用此密钥时，Vault 必须处于解锁状态。',
+        empty:'请选择允许访问的服务，并将其地址与这条记录关联。',ineligible:'这条记录目前无法关联新服务。',
+        reference:'在你撤销授权之前，此服务会收到密钥，用于所有聊天中的全部操作，包括修改数据。Vault 不会再次询问。DSH 仅保存引用。',
+        link:'连接',restore:'恢复引用',update:'连接并不再询问',remove:'撤销访问权限',
+        confirm:'允许访问',revoke:'确认撤销',removal:'要断开此服务的连接吗？Vault 和服务器上的密钥都将保留。',
+        failed:'无法确认操作结果，请刷新状态。',updated:'已保存关联。',removed:'已撤销访问权限。'
+      },
     }
 
     // Whitelist the owner-only fields displayed here. Never retain credential payloads or render a raw reference.
@@ -2502,7 +2674,7 @@ window.__ModuleLoader__.load({
       return h(CredentialPanel,{...props,key:props.id})
     }
     function CredentialPanel({api,t,id,onChanged}) {
-      const l=credentialText[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const l=credentialText[uiLang(t)]
       const [open,setOpen]=React.useState(false),[locked,setLocked]=React.useState(false)
       const [view,setView]=React.useState(null),[intent,setIntent]=React.useState('')
       const [consumer,setConsumer]=React.useState('')
@@ -2590,9 +2762,14 @@ window.__ModuleLoader__.load({
     }
     const accessLabels={
       ru:{title:'Нужен доступ к Vault',note:'После входа запрос продолжится. Для нового подключения понадобится одно согласие.',
+        discover:'После входа DSH запросит список инструментов сервера.',list:'Показать агенту названия подключений. При разблокировке DSH восстановит разрешённые подключения.',
         next:'Продолжить',cancel:'Отмена',ready:'Vault открыт. Продолжить запрос?',failed:'Не удалось подтвердить запрос. Проверьте его статус в чате.'},
       en:{title:'Vault access required',note:'Unlock to resume. A new connection requires one approval.',
+        discover:'After unlock, DSH requests the server tool list.',list:'Show connection names to the agent. Unlocking lets DSH restore approved connections.',
         next:'Continue',cancel:'Cancel',ready:'Vault is unlocked. Continue the request?',failed:'Could not confirm the request. Check its status in chat.'},
+      zh:{title:'需要访问 Vault',note:'解锁后将继续请求。首次连接需要你授权一次。',
+        discover:'解锁后，DSH 将向服务器请求工具列表。',list:'向智能体显示连接名称。解锁后，DSH 会恢复已授权的连接。',
+        next:'继续',cancel:'取消',ready:'Vault 已解锁。要继续此请求吗？',failed:'无法确认请求，请在聊天中查看其状态。'},
     }
     function AccessDock({api,t,sessionId}) {
       const [request,setRequest]=React.useState(null)
@@ -2627,7 +2804,7 @@ window.__ModuleLoader__.load({
       return h(AccessPrompt,{key:request.id,api,t,request,close:()=>setRequest(prev=>prev?.id===request.id?null:prev)})
     }
     function AccessPrompt({api,t,request,close}) {
-      const l=accessLabels[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const l=accessLabels[uiLang(t)]
       const [ready,setReady]=React.useState(false),[busy,setBusy]=React.useState(false),[error,setError]=React.useState(false)
       const submitting=React.useRef(false)
       async function finish(approved,explicit=false) {
@@ -2642,7 +2819,7 @@ window.__ModuleLoader__.load({
       }
       return h('section',{className:'hv_card hv_welcome','aria-busy':busy},
         h('strong',null,l.title,' · ',request.label),request.endpoint && h('code',null,request.endpoint),
-        h('p',{className:'hv_note'},request.discover?(l===accessLabels.ru?'После входа Vault проверит подключение и запросит список инструментов.':'After unlock, Vault verifies the link and requests the server tool list.'):request.endpoint?l.note:l===accessLabels.ru?'Показать агенту названия подключений без запросов к серверам.':'List connection names for the agent without contacting servers.'),error && errorBox(l.failed),
+        h('p',{className:'hv_note'},request.discover?l.discover:request.endpoint?l.note:l.list),error && errorBox(l.failed),
         busy ? h('span',{role:'status'},t('working')) : !ready ? h(InlineUnlock,{
           api,t,onUnlocked:explicit=>explicit?void finish(true,true):setReady(true),onCancel:()=>void finish(false),
         }) : h('div',{className:'hv_bar'},h('span',{role:'status'},l.ready),
@@ -2673,6 +2850,18 @@ window.__ModuleLoader__.load({
         lease:'Access may survive idle lock for up to 8 hours after sign-in. Manual lock ends the session.',
         disconnect:'Revoke this connection? The Vault record and the server key will remain unchanged.',
         linked:'Access granted. DSH handles the connection.',removed:'Connection removed.',failed:'Result not confirmed. Refresh the list before retrying.'
+      },
+      zh:{
+        open:'连接 MCP',close:'关闭',refresh:'刷新',name:'服务器名称',endpoint:'MCP 地址',auth:'身份验证',
+        origin:'允许的来源',nameHint:'使用 1–32 个字符，以小写字母开头，仅限 a–z、0–9、- 和 _。',
+        urlHint:'仅支持 HTTPS。地址中不能包含凭据、查询参数或片段。请勿在地址中填写密钥。',
+        invalid:'请检查名称和 HTTPS 地址。',wrongOrigin:'地址与这条记录允许的来源不符。',taken:'该名称已被使用。',
+        saved:'已保存',
+        approve:'连接并授权',remove:'断开连接',revoke:'确认断开',
+        grant:'此服务器将收到密钥。在你撤销授权之前，Vault 允许在所有聊天中调用其全部工具，包括修改数据的操作，不再逐次询问。',
+        lease:'自动锁定后仍可能继续访问，最长至解锁后 8 小时。手动锁定会结束会话。',
+        disconnect:'要撤销此连接的访问权限吗？记录将保留在 Vault 中，服务器上的密钥不会改变。',
+        linked:'已授权。DSH 将负责连接。',removed:'已断开连接。',failed:'无法确认操作结果，请刷新列表后再试。'
       },
     }
     function vaultMcpEndpoint(value) {
@@ -2709,7 +2898,7 @@ window.__ModuleLoader__.load({
       return h(VaultMcpPanel,{...props,key:props.id})
     }
     function VaultMcpPanel({api,t,id,onChanged,suggestion}) {
-      const l=vaultMcpLabels[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const l=vaultMcpLabels[uiLang(t)]
       const [open,setOpen]=React.useState(false),[locked,setLocked]=React.useState(false)
       const [view,setView]=React.useState(null),[intent,setIntent]=React.useState(null)
       const [busy,setBusy]=React.useState(false),[error,setError]=React.useState(''),[notice,setNotice]=React.useState('')
@@ -2820,11 +3009,14 @@ window.__ModuleLoader__.load({
     `
     const privateText={
       ru:{open:'Личный просмотр',show:'Показать на 15 с',field:'Поле',note:'Значение отобразится на экране, но не отправится в чат.',
-        record:'Запись',choose:'Выберите запись',empty:'В хранилище нет записей.',
+        record:'Запись',choose:'Выберите запись',empty:'В хранилище нет записей.',visible:'Показано на 15 с',
         failed:'Не удалось открыть поле. Проверьте запись в Vault.',stale:'Запись изменилась. Откройте её заново.',closed:'Закрыть'},
       en:{open:'Private view',show:'Show for 15 s',field:'Field',note:'The value appears on screen but is not sent to chat.',
-        record:'Entry',choose:'Choose an entry',empty:'No entries in Vault.',
+        record:'Entry',choose:'Choose an entry',empty:'No entries in Vault.',visible:'Visible for 15 s',
         failed:'Could not open this field. Check the entry in Vault.',stale:'Entry changed. Open it again.',closed:'Close'},
+      zh:{open:'私密查看',show:'显示 15 秒',field:'字段',note:'内容会显示在屏幕上，但不会发送到聊天中。',
+        record:'记录',choose:'选择记录',empty:'Vault 中暂无记录。',visible:'将在 15 秒后隐藏',
+        failed:'无法打开此字段，请在 Vault 中检查记录。',stale:'记录已更改，请重新打开。',closed:'关闭'},
     }
     function privateClick(event) {
       return event?.isTrusted===true && event.type==='click' && event.nativeEvent?.isTrusted!==false
@@ -2855,7 +3047,7 @@ window.__ModuleLoader__.load({
       return h(PrivateViewBody,{...props,key:props.id})
     }
     function PrivateViewBody({api,t,id,onClose,caption}) {
-      const l=privateText[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const l=privateText[uiLang(t)]
       const [opened,setOpened]=React.useState(false),[entry,setEntry]=React.useState(null)
       const [choices,setChoices]=React.useState(null)
       const [locked,setLocked]=React.useState(false),[busy,setBusy]=React.useState(false)
@@ -2951,7 +3143,7 @@ window.__ModuleLoader__.load({
               :h('p',{className:'hv_note'},l.empty)),
             locked?h(InlineUnlock,{api,t,onUnlocked:()=>void load(),onCancel:close})
             :entry?h(React.Fragment,null,
-              !choices && h('bdi',null,entry.title),h('p',{className:'hv_note',role:'status'},shown?(t.locale().toLowerCase().startsWith('ru')?'Показано на 15 с':'Visible for 15 s'):l.note),
+              !choices && h('bdi',null,entry.title),h('p',{className:'hv_note',role:'status'},shown?l.visible:l.note),
               h('label',{className:'hv_field'},l.field,h('select',{className:'hv_input',disabled:busy,value:name,
                 onChange:e=>{hide();setError('');setName(e.target.value)}},entry.fields.map(f=>h('option',{key:f.name,value:f.name},fieldLabel(t,f))))),
               h('textarea',{ref:field,hidden:!shown,readOnly:true,spellCheck:false,autoComplete:'off',form:'',translate:'no',
@@ -2963,7 +3155,13 @@ window.__ModuleLoader__.load({
     }
     // SHIELD_SOURCE_END
     const shieldMessages={
-      ru:{active:'Проверка вставок включена',auto:'Автосохранение секретов включено',hint:'Отключить: Настройки Vault → Vault Shield',loading:'Проверяю состояние защиты. Не вставляйте секреты.',
+      zh:{loading:'正在检查防护状态，请暂勿粘贴凭据。',unverified:'无法确认 Shield 状态。请勿粘贴凭据，请检查连接。',
+        ambiguous:'可能包含敏感信息，已阻止粘贴。请使用凭据库或从原文中移除敏感信息。',scope:'无法确定目标输入框，已阻止粘贴。请使用“凭据库”选项卡。',
+        unsafe:'未能阻止粘贴。请检查草稿，切勿发送。',waiting:'上一个请求尚未完成，已阻止本次粘贴。请稍后再试。',
+        confirm:'检测到的凭据数量：',save:'保存并插入引用',saving:'正在保存到凭据库…',cancelled:'已取消粘贴。',
+        failed:'无法确认是否已保存。请检查凭据库后重试。未插入原文。',changed:'已保存，但输入框内容已更改。未覆盖草稿。',retry:'插入引用',
+        deleted:'记录已删除。如文本中仍有对应的引用，请手动移除。',dismiss:'关闭',blocked:'Shield 无法检查粘贴内容。请使用“凭据库”选项卡。'},
+      ru:{loading:'Проверяю состояние защиты. Не вставляйте секреты.',
         unverified:'Статус Shield неизвестен. Не вставляйте секреты. Проверьте подключение.',
         ambiguous:'Возможен секрет. Вставка отменена. Сохраните данные через Vault или удалите их из исходного текста.',
         scope:'Вставка отменена: не удалось однозначно определить редактор. Используйте вкладку Vault.',
@@ -2972,16 +3170,16 @@ window.__ModuleLoader__.load({
         confirm:'Обнаружено секретов:',save:'Сохранить и вставить ссылки',saving:'Сохраняю в Vault…',
         cancelled:'Вставка отменена.',failed:'Сохранение не подтверждено. Проверьте Vault перед повтором. Исходный текст не вставлен.',
         changed:'Сохранено, но редактор изменился. Черновик не перезаписан.',retry:'Вставить ссылку',
-        saved:'Вставлены ссылки. Перед отправкой проверьте текст.',deleted:'Запись удалена. Если ссылка осталась в тексте, удалите её вручную.',
+        deleted:'Запись удалена. Если ссылка осталась в тексте, удалите её вручную.',
         dismiss:'Закрыть',blocked:'Shield не смог проверить вставку. Используйте вкладку Vault.'},
-      en:{active:'Paste detection enabled',auto:'Automatic secret saving enabled',hint:'Turn off in Vault settings → Vault Shield',loading:'Checking protection. Do not paste secrets yet.',
+      en:{loading:'Checking protection. Do not paste secrets yet.',
         unverified:'Shield status unknown. Do not paste secrets. Check your connection.',
         ambiguous:'Possible secret. Paste blocked. Use Vault or remove sensitive data from the source.',
         scope:'Paste blocked: ambiguous editor. Use the Vault tab.',unsafe:'Paste could not be cancelled. Review your draft and do not send it.',
         waiting:'Paste blocked: another request is pending. Try again later.',confirm:'Detected secrets:',save:'Save and insert references',
         saving:'Saving to Vault…',cancelled:'Paste cancelled.',failed:'Save not confirmed. Check Vault before retrying. Original text was not inserted.',
         changed:'Saved, but the editor changed. Your draft was not overwritten.',retry:'Insert reference',
-        saved:'References inserted. Review your message before sending.',deleted:'Entry deleted. Remove any remaining reference manually.',
+        deleted:'Entry deleted. Remove any remaining reference manually.',
         dismiss:'Close',blocked:'Shield could not check this paste. Use the Vault tab.'},
     }
     function shieldRequestId() {
@@ -3018,7 +3216,7 @@ window.__ModuleLoader__.load({
       return h(ShieldSession,{...props,key:props.sessionId})
     }
     function ShieldSession({api,t,inputActions,sessionId,input}) {
-      const l=shieldMessages[t.locale().toLowerCase().startsWith('ru')?'ru':'en']
+      const l=shieldMessages[uiLang(t)]
       const policy=React.useSyncExternalStore(api.onShield,api.shieldSnapshot)
       const [error,setError]=React.useState(false)
       const [message,setMessage]=React.useState('')
@@ -3048,7 +3246,7 @@ window.__ModuleLoader__.load({
           if (!live.current) return
           const incoming=result.entries.map((entry,i)=>({...entry,missed:!result.inserted,template:job.found.items[i].template,suggestion:job.found.suggestions?.[i]}))
           setRows(old=>[...incoming,...old.filter(r=>!incoming.some(e=>e.id===r.id))].slice(0,24))
-          setMessage(result.inserted?'saved':'changed')
+          setMessage(result.inserted?'':'changed')
         } catch {if(live.current)setMessage('failed')}
         finally {busy.current=false}
       }
@@ -3100,15 +3298,14 @@ window.__ModuleLoader__.load({
       function insert(entry) {
         try {
           if (!inputActions.insertText(`[vault:${entry.id}]`,inputActions.captureInsertion())) throw Error()
-          setRows(prev=>prev.map(r=>r.id===entry.id?{...r,missed:false}:r));setMessage('saved')
+          setRows(prev=>prev.map(r=>r.id===entry.id?{...r,missed:false}:r));setMessage('')
         } catch {setMessage('changed')}
       }
       // Keep the session anchor mounted for the next paste, but no idle UI or spacing.
       if (!shieldPanelVisible(error,message,count,rows)) return h('section',{ref:root,hidden:true,'data-hv-shield':''})
       return h('section',{ref:root,className:'hv_shield_dock','data-hv-shield':'', 'aria-label':'Vault Shield'},
-        h('div',{className:'hv_line'},h('span',{role:'status',className:error?'hv_err':'hv_meta'},'Vault Shield · ',error?l.unverified:l[message]||(policy?.autoSave?l.auto:l.active)),
-          !error && h('span',{className:'hv_meta'},l.hint),
-          !rows.length && message && !count && !busy.current && h('button',{type:'button',className:'hv_btn small',onClick:()=>setMessage('')},l.dismiss)),
+        (error || !!message) && h('div',{className:'hv_line'},h('span',{role:'status',className:error?'hv_err':'hv_meta'},error?l.unverified:l[message]),
+          !error && !count && !busy.current && shieldAction('close',l.dismiss,()=>setMessage(''))),
         count>0 && h('div',{className:'hv_bar'},`${l.confirm} ${count}`,
           h('button',{type:'button',className:'hv_btn primary',onClick:()=>{const job=pending.current;if(job){job.confirmed=true;void save(job)}}},l.save),
           h('button',{type:'button',className:'hv_btn',onClick:cancel},t('cancel'))),
@@ -3121,9 +3318,8 @@ window.__ModuleLoader__.load({
     function PrivateCard({api,t,id}) {
       const [closed,setClosed]=React.useState(false)
       if(closed)return null
-      const ru=t.locale().toLowerCase().startsWith('ru')
       return h('section',{className:'hv_receipt'},h('strong',null,t('privateTitle'),id?' · …'+id.slice(-6):''),h('code',null,'••••••••'),
-        h(PrivateView,{api,t,id,caption:id?(ru?'Открыть':'Open'):(ru?'Выбрать запись':'Choose entry')}),h('button',{type:'button',className:'hv_btn small',onClick:()=>setClosed(true)},ru?'Закрыть':'Close'),
+        h(PrivateView,{api,t,id,caption:t(id?'openPrivate':'choosePrivate')}),h('button',{type:'button',className:'hv_btn small',onClick:()=>setClosed(true)},t('closePrivate')),
         h('div',{className:'hv_hint hv_note'},t('privateHint')))
     }
     function RequestTail({ api, t, sessionId, turn, useChat }) {
@@ -3162,7 +3358,7 @@ window.__ModuleLoader__.load({
         },AccessDock))
 
         ctx.slots.inject('conversation.input.dock',()=>ctx.slots.register({
-          name:'conversation.input.dock',id:'hybrid-vault-shield-010-native',order:31,
+          name:'conversation.input.dock',id:'hybrid-vault-shield-compact',order:31,
           inject:()=>({api,t}),
         },ShieldDock))
 

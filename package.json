@@ -4,7 +4,7 @@
   "repository": { "type": "git", "url": "git+https://github.com/cheklov-spec/hybrid-vault.git" },
   "homepage": "https://github.com/cheklov-spec/hybrid-vault#readme",
   "bugs": { "url": "https://github.com/cheklov-spec/hybrid-vault/issues" },
-  "version": "0.10.0",
+  "version": "0.11.0",
   "scripts": {
     "test": "node scripts/build-shield.mjs --check && node --check client.js && node --test test/*.test.mjs && node test/smoke.mjs",
     "check:release": "node scripts/check-release.mjs",
@@ -29,7 +29,7 @@
     "lib/native/Hybrid Vault", "lib/native/HybridVaultWatch",
     "lib/native/touch-pin.json", "lib/native/watch-pin.json",
     "lib/native/touch.swift", "lib/native/watch.swift", "lib/native/build-touch.sh", "lib/native/build-watch.sh",
-    "README.ru.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md",
+    "README.ru.md", "README.zh-CN.md", "CHANGELOG.md", "SECURITY.md", "CONTRIBUTING.md",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg"

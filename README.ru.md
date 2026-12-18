@@ -1,20 +1,24 @@
 # Hybrid Vault для DeepSeek Harness
 
+[English](https://github.com/cheklov-spec/hybrid-vault#readme) · **Русский** · [简体中文](https://github.com/cheklov-spec/hybrid-vault/blob/main/README.zh-CN.md)
+
 ![Hybrid Vault для DeepSeek Harness](https://raw.githubusercontent.com/cheklov-spec/hybrid-vault/main/assets/hybrid-vault.png)
 
 **Пусть меняется поведение чата, а не привычки людей.**
 
-[English](https://github.com/cheklov-spec/hybrid-vault#readme) · [npm](https://www.npmjs.com/package/hybrid-vault) · [Релизы](https://github.com/cheklov-spec/hybrid-vault/releases)
+[![npm](https://img.shields.io/npm/v/hybrid-vault)](https://www.npmjs.com/package/hybrid-vault) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/cheklov-spec/hybrid-vault/blob/main/LICENSE) · [Релизы](https://github.com/cheklov-spec/hybrid-vault/releases)
 
-[![npm](https://img.shields.io/npm/v/hybrid-vault)](https://www.npmjs.com/package/hybrid-vault) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/cheklov-spec/hybrid-vault/blob/main/LICENSE)
-
-Вы копируете конфигурацию MCP корпоративной CRM — клиенты, сделки, условия договоров — вставляете в чат и пишете: *«Подключи этот сервис»*. А в середине конфигурации — действующий ключ доступа ко всей клиентской базе. Когда нужно поскорее вернуться к работе, его легко не заметить.
+Вы вставляете в чат конфигурацию корпоративной CRM и пишете: *«Подключи этот сервис»*. Среди настроек MCP легко не заметить действующий API-ключ, который может открыть доступ к клиентской базе, сделкам и условиям договоров.
 
 **Vault Shield проверяет текст в момент вставки.** Если он распознал ключ, то сохраняет его в зашифрованном хранилище и подставляет ссылку ещё до отправки. Вот как это выглядит на вымышленном примере:
 
 | Что вы скопировали | Что попадёт в переписку |
 | --- | --- |
-| `Authorization: Bearer demo_example_token_123456` | `Authorization: Bearer [vault:sec_…]` |
+| `Authorization: Bearer demo_crm_screenshot_token_4827` | `Authorization: Bearer [vault:sec_…]` |
+
+![Карточка Vault Shield с маской ключа CRM и ссылкой в черновике](https://raw.githubusercontent.com/cheklov-spec/hybrid-vault/main/assets/screenshots/shield.png)
+
+*Демонстрация Shield на вымышленной CRM в тестовом поле ввода.*
 
 В результате модель и история чата получают ссылку. Даже если агент передаст её инструменту, одной ссылки недостаточно, чтобы прочитать ключ.
 
@@ -28,9 +32,11 @@
 - **Продолжайте в новом чате.** Просто спросите: *«Какие сделки закрываются на этой неделе?»* Повторно вставлять конфигурацию не нужно.
 - **Управляйте доступом.** Обновите ключ в Vault или нажмите «Отключить». Ключ останется в хранилище и продолжит действовать у провайдера.
 
+**Данные CRM требуют отдельной защиты.** Vault маскирует ключи, а не содержимое клиентских карточек. Имена, суммы сделок и условия договоров из ответа CRM могут попасть в контекст модели и историю чата. По возможности используйте ключ только для чтения и запрашивайте лишь те поля, которые компания разрешает передавать модели.
+
 ## Как Vault защищает секреты
 
-**Нужен сам ключ?** Попросите открыть личный просмотр. В версии 0.10 агент предложит карточку с маской, не получая значения. Разблокируйте Vault и сами выберите: показать поле на 15 секунд или скопировать. Помните, что содержимое экрана и буфера могут видеть другие приложения.
+**Нужен сам ключ?** Попросите открыть личный просмотр. Агент предложит карточку с маской, не получая значения. Разблокируйте Vault и сами выберите: показать поле на 15 секунд или скопировать. Помните, что содержимое экрана и буфера могут видеть другие приложения.
 
 - **Локальное хранение.** Хранилище остаётся на компьютере, где работает DeepSeek Harness. Отдельный облачный аккаунт не нужен.
 - **Отдельный ключ для каждой записи.** Vault шифрует записи с помощью AES-256-GCM и при чтении обнаруживает подмену данных.
@@ -38,11 +44,11 @@
 - **Вход по отпечатку.** Экспериментальный вход через Touch ID использует Apple Secure Enclave на Mac с Apple Silicon, macOS 13+ и нативным приложением DSH Desktop. Мастер-пароль по-прежнему работает.
 - **Открытый код.** Вы можете [проверить, как Vault обрабатывает ваши ключи](https://github.com/cheklov-spec/hybrid-vault/tree/main/lib).
 
-Независимого аудита пока не было; внешний аудит безопасности запланирован до версии 1.0. Плагин не изолирует секреты от всех процессов на компьютере. [Перед внедрением в компании ознакомьтесь с моделью безопасности.](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md)
+Hybrid Vault пока не проходил независимый аудит. Плагин не изолирует секреты от всех процессов на компьютере. [Перед внедрением в компании ознакомьтесь с моделью безопасности.](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md)
 
 ## Как начать
 
-1. Установите **hybrid-vault** (версия 0.10 или новее, издатель `dcheklov`):
+1. Установите **hybrid-vault** (издатель `dcheklov`). Инструкция относится к версии **0.11.0**. Для профиля Web выполните:
 
    ```sh
    dsh plugin --profile web add hybrid-vault
