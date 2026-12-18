@@ -51,7 +51,7 @@ test('corrupt card history blocks only card RPCs, never vault recovery',async t=
   for(const name of ['pendingRequest','submitRequest','dismissRequest','resumeRequest']) {
     assert.throws(()=>api[name]({}),/HISTORY_UNAVAILABLE/)
   }
-  assert.equal(api.unlock('temporary-test-password').unlocked,true)
+  assert.equal((await api.unlock('temporary-test-password')).unlocked,true)
   assert.deepEqual(api.list().entries,[])
   assert.equal(readFileSync(path,'utf8'),'[broken')
   api.lock()
@@ -73,7 +73,9 @@ test('Cordis invocation: owner-only access, single field disclosure, stale delet
   const {entry}=api.save({title:'Test',template:'api-url-key',fields:[{name:'apiUrl'},{name:'apiKey'}],values:{apiUrl:'https://example.org',apiKey:'sample-canary'}})
   assert.equal(entry.values,undefined)
   assert.throws(()=>client('guest').reveal({id:entry.id,field:'apiKey'}),/Owner/)
-  assert.deepEqual(api.reveal({id:entry.id,field:'apiUrl'}),{revision:1,value:'https://example.org'})
+  assert.throws(()=>api.reveal({id:entry.id,field:'apiKey'}),/STALE_ENTRY/)
+  assert.throws(()=>api.reveal({id:entry.id,field:'apiKey',revision:2}),/STALE_ENTRY/)
+  assert.deepEqual(api.reveal({id:entry.id,field:'apiUrl',revision:1}),{revision:1,value:'https://example.org'})
   assert.throws(()=>api.remove({id:entry.id,revision:0}),/STALE_ENTRY/)
   api.lock()
   assert.throws(()=>api.reveal({id:entry.id,field:'apiKey'}),/locked/)

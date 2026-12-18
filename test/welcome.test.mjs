@@ -32,7 +32,7 @@ test('failed setup retries, duplicate init cannot overwrite, no invitation when 
   assert.throws(()=>api.init('short'));assert.equal(api.welcome().offer,true)
   api.init('temporary-password');assert.equal(api.welcome().offer,false)
   assert.throws(()=>api.init('different-password'))
-  restart();assert.equal(api.welcome().offer,false);api.unlock('temporary-password');api.lock()
+  restart();assert.equal(api.welcome().offer,false);await api.unlock('temporary-password');api.lock()
   writeFileSync(join(dir,'vault.json'),'{');restart()
   assert.equal(api.status().state,'corrupt');assert.equal(api.welcome().offer,false)
   assert.throws(()=>api.init('different-password'));assert.equal(readFileSync(join(dir,'vault.json'),'utf8'),'{')
@@ -50,7 +50,7 @@ test('supported sensor offered only after creation, cancellation preserves passw
   assert.equal(api.status().touchAvailable,false)
   api.init('temporary-password');assert.equal(step(api.status()),'offer')
   await assert.rejects(api.touchAccess('enable'));assert.equal(api.status().touchId,false)
-  restart();assert.equal(api.unlock('temporary-password').unlocked,true)
+  restart();assert.equal((await api.unlock('temporary-password')).unlocked,true)
   assert.equal(step({...api.status(),touchId:true}),'enabled')
 })
 test('setup notifies waiting cards without passing password or continuing a turn',async()=>{

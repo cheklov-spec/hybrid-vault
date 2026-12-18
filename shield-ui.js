@@ -10,7 +10,7 @@
         warnHint:'Если Shield не уверен, вставка остановится.',
         warnOff:'При сомнении Shield вставит текст без замены.',
         changed:'Сохранено', settingsError:'Не удалось сохранить настройки Shield.',
-        saved:'Сохранено в Vault', replace:'Новое значение (пусто — оставить текущее)',
+        saved:'Сохранено в Vault', reused:'Уже в Vault', replace:'Новое значение (пусто — оставить текущее)',
         publicTitle:'Название видно агенту. Не включайте в него секрет.',
         confirm:'Удалить запись из Vault? Ссылки на неё перестанут работать. Удаление не отзывает ключ на сервере.',
         locked:'Разблокируйте Vault, чтобы продолжить.',
@@ -35,7 +35,7 @@
         warnHint:'Shield stops the paste if detection is uncertain.',
         warnOff:'Uncertain matches enter the draft unmasked.',
         changed:'Saved', settingsError:'Could not save Shield settings.',
-        saved:'Saved in Vault', replace:'New value (leave empty to keep the current value)',
+        saved:'Saved in Vault', reused:'Already in Vault', replace:'New value (leave empty to keep the current value)',
         publicTitle:'The agent can see the name. Never put a secret in it.',
         confirm:'Delete this Vault entry? Its references will stop working. This does not revoke the key on the server.',
         locked:'Unlock Vault to continue.',
@@ -184,9 +184,10 @@
 
     function ShieldReceipt(props) {
       const {id,revision}=props.entry
-      return h(ShieldReceiptBody,{...props,key:`${id}:${revision}`})
+      const first=React.useRef({id,revision})
+      return h(ShieldReceiptBody,{...props,key:`${id}:${revision}`,animate:first.current.id===id && first.current.revision===revision && !props.entry.reused})
     }
-    function ShieldReceiptBody({api,t,entry,onChange,onRemove,onClose}) {
+    function ShieldReceiptBody({api,t,entry,onChange,onRemove,onClose,animate}) {
       const l=shieldUiLocale(t)
       const [mode,setMode]=React.useState('')
       const [locked,setLocked]=React.useState(null)
@@ -279,8 +280,12 @@
       const changed=title.trim()!==entry.title || !!value
       return h('section',{className:'hv_receipt','aria-busy':!!busy},
         h('strong',{title:entry.title},entry.title),h('code',null,entry.mask),
-        h('span',{className:'hv_notice',role:'status'},'✓ ',l.saved),
+        h('span',{className:'hv_notice hv_saved_badge',role:'status'},
+          h('svg',{width:16,height:16,viewBox:'0 0 20 20',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
+            h('circle',{cx:10,cy:10,r:8,opacity:0.45}),
+            h('path',{className:animate?'hv_saved_check':undefined,pathLength:1,d:'M6 10l2.5 2.5L14 7'})),entry.reused?l.reused:l.saved),
         !mode && h('div',{className:'hv_bar'},
+          h(PrivateView,{api,t,id:entry.id}),
           entry.template==='api-key' && h(McpConnect,{api,t,id:entry.id,suggestion:entry.suggestion,onChanged:credentialChanged}),
           entry.template==='api-key' && !entry.suggestion && h(CredentialControl,{api,t,id:entry.id,onChanged:credentialChanged}),
           button(t('edit'),'edit','small'),button(t('remove'),'delete','small danger'),
@@ -291,14 +296,14 @@
           if (!busy && e.key==='Escape') {e.preventDefault();close()}
         },onPaste:e=>e.stopPropagation()},
           checking?h('div',{role:'status'},t('working')):locked?h(InlineUnlock,{api,t,onUnlocked:()=>{setLocked(null);setError('')},onCancel:close})
-          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},l.confirm),
+          :mode==='delete'?h(React.Fragment,null,h('p',{className:'hv_note',role:'alert'},entry.reused?(t.locale().toLowerCase().startsWith('ru')?'Это существующая запись, а не новая копия. ':'This is an existing entry, not a new copy. '):'',l.confirm),
             h('div',{className:'hv_bar'},button(t('remove'),'confirm','danger'),cancel))
           :h('form',{className:'hv_form',autoComplete:'off',onSubmit:e=>{
             e.preventDefault();e.stopPropagation()
             if (title.trim() && changed && (!value || value.trim())) void act('save')
           }},field(t('fieldTitle'),title,setTitle,{maxLength:120,required:true,disabled:!!busy}),
             h('p',{className:'hv_note'},l.publicTitle),
-            field(l.replace,value,setValue,{sensitive:true,disabled:!!busy,maxLength:65536}),
+            field(l.replace,value,setValue,{sensitive:true,multiline:['ssh-key','private-key'].includes(entry.template),disabled:!!busy,maxLength:65536}),
             h('div',{className:'hv_bar'},h('button',{type:'submit',className:'hv_btn primary',
               disabled:!!busy || !title.trim() || !changed || (!!value && !value.trim())},t(busy?'working':'save')),cancel))))
     }

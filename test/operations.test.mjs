@@ -34,23 +34,13 @@ test('OpenAI rejects missing, ambiguous or mismatched bindings before dispatch',
   assert.throws(()=>validateDestination(openai.kind,mcp,[mcp]))
 })
 
-test('MCP resources sends only resources/list after handshake and returns safe names across pages',async()=>{
-  const resources={...tools,kind:'mcp-resources'}
-  const methods=[]
-  const mock=async(url,opts)=>{
-    assert.equal(url,mcp)
-    const {method,id,params}=JSON.parse(opts.body)
-    methods.push(method)
-    if(id===1)return Response.json({jsonrpc:'2.0',id,result:{protocolVersion:'2025-06-18'}})
-    if(!id)return new Response(null,{status:202})
-    if(id===2)return Response.json({jsonrpc:'2.0',id,result:{resources:[{name:'readme',uri:'file:///private',text:apiKey},
-      {name:apiKey},{uri:'file:///no-name'},{name:'file:///private'},{name:'bad path'}],nextCursor:'next'}})
-    assert.deepEqual(params,{cursor:'next'})
-    return Response.json({jsonrpc:'2.0',id,result:{resources:[{name:'readme'},{name:'report-2'}],tools:[{name:'ignored'}]}})
+test('historic endpoint allowlists cannot enable MCP networking through model discovery', async () => {
+  let sent = false
+  for (const kind of ['mcp-tools', 'mcp-resources']) {
+    assert.equal(validateDestination(kind, mcp, [mcp]), mcp)
+    await assert.rejects(executeOperation({...tools,kind}, [mcp], () => { sent=true }), {code:'DESTINATION_NOT_ALLOWED'})
   }
-  await assert.rejects(executeOperation(resources,[],mock))
-  assert.deepEqual(await executeOperation(resources,[mcp],mock),{names:['readme','report-2'],count:2})
-  assert.deepEqual(methods,['initialize','notifications/initialized','resources/list','resources/list'])
+  assert.equal(sent,false)
 })
 
 test('only approved destinations, no query, fragments, credentials or coercion', () => {
@@ -86,22 +76,11 @@ test('Hapy returns safe model ids only', async () => {
   assert.deepEqual(result, { names: ['vendor/model:v2'], count: 1 })
 })
 
-test('MCP negotiates JSON, reads SSE, follows cursor only on approved endpoint', async () => {
-  const calls = []
-  const result = await executeOperation(tools, [mcp], async (url, opts) => {
-    const body = JSON.parse(opts.body)
-    calls.push([url, opts.redirect, opts.method, body.method, opts.headers['Mcp-Session-Id'], body.params?.cursor])
-    if (body.id === 1) return Response.json({ jsonrpc: '2.0', id: 1, result: { protocolVersion: '2025-06-18' } },
-      { headers: { 'Mcp-Session-Id': 'dummy-session' } })
-    if (!body.id) return new Response(null, { status: 202 })
-    if (body.id === 2) return Response.json({ jsonrpc: '2.0', id: 2, result: { tools: [
-      { name: 'read_only', description: apiKey }, { name: 'dummy-session' }, { name: apiKey }], nextCursor: 'abc' } })
-    const msg = JSON.stringify({ jsonrpc: '2.0', id: 3, result: { tools: [{ name: 'safe.name' }, { name: 'unsafe/' }] } })
-    return new Response(`: keepalive\r\n\r\ndata: ${msg}\r\n\r\n`, { headers: { 'Content-Type': 'text/event-stream' } })
-  })
-  assert.deepEqual(result, { names: ['read_only', 'safe.name'], count: 2 })
-  assert.deepEqual(calls, ['initialize', 'notifications/initialized', 'tools/list', 'tools/list'].map((method, i) =>
-    [mcp, 'error', 'POST', method, i ? 'dummy-session' : undefined, i === 3 ? 'abc' : undefined]))
+test('model discovery rejects event streams, encoded and split echoes', async () => {
+  await assert.rejects(executeOperation(hapy, [], async () => new Response('data: {}', {headers:{'Content-Type':'text/event-stream'}})), {code:'DISCOVERY_FAILED'})
+  const data = ['base64','base64url','hex'].map(format => ({id:Buffer.from(apiKey).toString(format)}))
+  assert.deepEqual(await executeOperation(hapy, [], async () => Response.json({data})), {names:[],count:0})
+  await assert.rejects(executeOperation(hapy, [], async () => Response.json({data:[{id:'dummy-'},{id:'canary'}]})), {code:'DISCOVERY_FAILED'})
 })
 
 test('malformed, oversized and failed responses do not leak data', async () => {

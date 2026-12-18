@@ -52,7 +52,7 @@ test('client → owner RPC → locked vault → reference only → edit → dele
   for(const method of ['saveShield','configureShield','editShield','shieldPolicy']) assert.throws(()=>client('guest')[method]({}),/Owner/)
   const host=client('owner')
   const api=makeApi({connection:{rpc:{call:async(_,path,{args})=>{
-    const method=path.split('/')[1]; const result=host[method](...Object.values(structuredClone(args)))
+    const method=path.split('/')[1]; const result=await host[method](...Object.values(structuredClone(args)))
     assert.ok(!JSON.stringify(result).includes(token));return {ok:true,value:result}
   }}}})
   const password='temporary-only'

@@ -20,13 +20,15 @@ That way, the model and chat history get a reference. If the agent passes it to 
 
 ## Designed for enterprise-level workflows
 
-You decide which server can use each key. The key stays encrypted on your DeepSeek Harness host until it’s needed.
+**Set it up once.** Vault protects your secrets. You choose which service gets each key, and DeepSeek Harness handles the rest.
 
 - **Connect once.** Choose **Connect MCP**, check the server address and select **Connect and allow**. The approved server receives the key. Access covers all its current and future tools across chats, including actions that change data.
 - **Pick up in a new chat.** Ask *“What’s the status of my support ticket?”* No need to paste the configuration again.
 - **Stay in control.** Update a key in Vault or choose **Disconnect** to revoke access. Disconnecting doesn’t delete the key or revoke it at the provider.
 
 ## Security by design
+
+**Need the key yourself?** Ask for a private view. In 0.10, the agent can offer a masked card without receiving the value. Unlock Vault and choose whether to show the field for 15 seconds or copy it yourself. Screen and clipboard access remain your responsibility.
 
 - **Local storage.** Your vault stays on the computer running DeepSeek Harness. No separate cloud account is required.
 - **A separate key for each record.** AES-256-GCM encrypts each entry and detects tampering when Vault reads it.
