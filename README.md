@@ -8,7 +8,7 @@
 
 [![npm](https://img.shields.io/npm/v/hybrid-vault)](https://www.npmjs.com/package/hybrid-vault) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/cheklov-spec/hybrid-vault/blob/main/LICENSE)
 
-You copy the entire MCP configuration for your company’s help desk, paste it into chat and type *“Connect this.”* Six lines down, there’s a live API key. It’s easy to miss, especially when you’re trying to get back to work.
+You copy the MCP configuration for your company’s CRM — customers, deals, contract terms — paste it into chat and type *“Connect this.”* Six lines down, there’s a live API key to the entire customer base. It’s easy to miss, especially when you’re trying to get back to work.
 
 **Vault Shield checks the paste before you send.** When it recognizes a key, it saves it in your encrypted vault and replaces it in the draft. Here’s the difference, using a fake key:
 
@@ -25,7 +25,7 @@ That way, the model and chat history get a reference. If the agent passes it to 
 **Set it up once.** Vault protects your secrets. You choose which service gets each key, and DeepSeek Harness handles the rest.
 
 - **Connect once.** Choose **Connect MCP**, check the server address and select **Connect and allow**. The approved server receives the key. Access covers all its current and future tools across chats, including actions that change data.
-- **Pick up in a new chat.** Ask *“What’s the status of my support ticket?”* No need to paste the configuration again.
+- **Pick up in a new chat.** Ask *“Which deals are closing this week?”* No need to paste the configuration again.
 - **Stay in control.** Update a key in Vault or choose **Disconnect** to revoke access. Disconnecting doesn’t delete the key or revoke it at the provider.
 
 ## Security by design
