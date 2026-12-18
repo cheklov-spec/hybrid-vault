@@ -1,6 +1,6 @@
 # Security and privacy
 
-Hybrid Vault for DeepSeek Harness is a pre-release credential manager. It has not undergone an independent security audit. Do not rely on it as the sole copy of critical credentials.
+Hybrid Vault for DeepSeek Harness is a credential manager. It has not undergone an independent security audit yet; an external audit is planned before 1.0. Do not rely on it as the sole copy of critical credentials.
 
 ## Reporting a concern
 

@@ -6,6 +6,8 @@
 
 [English](https://github.com/cheklov-spec/hybrid-vault#readme) · [npm](https://www.npmjs.com/package/hybrid-vault) · [Релизы](https://github.com/cheklov-spec/hybrid-vault/releases)
 
+[![npm](https://img.shields.io/npm/v/hybrid-vault)](https://www.npmjs.com/package/hybrid-vault) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/cheklov-spec/hybrid-vault/blob/main/LICENSE)
+
 Вы копируете из корпоративной инструкции всю конфигурацию MCP для техподдержки, вставляете в чат и пишете: *«Подключи этот сервис»*. А в середине конфигурации — действующий API-ключ. Когда нужно поскорее вернуться к работе, его легко не заметить.
 
 **Vault Shield проверяет текст в момент вставки.** Если он распознал ключ, то сохраняет его в зашифрованном хранилище и подставляет ссылку ещё до отправки. Вот как это выглядит на вымышленном примере:
@@ -36,11 +38,17 @@
 - **Вход по отпечатку.** Экспериментальный вход через Touch ID использует Apple Secure Enclave на Mac с Apple Silicon, macOS 13+ и нативным приложением DSH Desktop. Мастер-пароль по-прежнему работает.
 - **Открытый код.** Вы можете [проверить, как Vault обрабатывает ваши ключи](https://github.com/cheklov-spec/hybrid-vault/tree/main/lib).
 
-Hybrid Vault — бета-версия без независимого аудита. Плагин не изолирует секреты от всех процессов на компьютере. [Перед внедрением в компании ознакомьтесь с моделью безопасности.](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md)
+Независимого аудита пока не было; внешний аудит безопасности запланирован до версии 1.0. Плагин не изолирует секреты от всех процессов на компьютере. [Перед внедрением в компании ознакомьтесь с моделью безопасности.](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md)
 
 ## Как начать
 
-1. Откройте **Plugins → Add plugin** и введите `hybrid-vault@beta`. Для Shield и подключения MCP нужна **версия 0.9 или новее**. Если npm предлагает старую версию, скачайте `.tgz` из [релиза на GitHub](https://github.com/cheklov-spec/hybrid-vault/releases/tag/v0.9.0-beta.1) и укажите полный путь к архиву.
+1. Установите **hybrid-vault** (версия 0.10 или новее, издатель `dcheklov`):
+
+   ```sh
+   dsh plugin --profile web add hybrid-vault
+   ```
+
+   Или в приложении: **Plugins → Add plugin**, введите `hybrid-vault`.
 2. В чате нажмите **«Настроить Hybrid Vault»**. Придумайте мастер-пароль в окне Vault, не в сообщении. Сохраните его отдельно: восстановить забытый пароль нельзя.
 3. Когда агент попросит ключ, выберите сохранённую запись или добавьте новую в карточке Vault. Агент получит ссылку вместо ключа.
 

@@ -6,6 +6,8 @@
 
 [Русский](https://github.com/cheklov-spec/hybrid-vault/blob/main/README.ru.md) · [npm](https://www.npmjs.com/package/hybrid-vault) · [Releases](https://github.com/cheklov-spec/hybrid-vault/releases)
 
+[![npm](https://img.shields.io/npm/v/hybrid-vault)](https://www.npmjs.com/package/hybrid-vault) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/cheklov-spec/hybrid-vault/blob/main/LICENSE)
+
 You copy the entire MCP configuration for your company’s help desk, paste it into chat and type *“Connect this.”* Six lines down, there’s a live API key. It’s easy to miss, especially when you’re trying to get back to work.
 
 **Vault Shield checks the paste before you send.** When it recognizes a key, it saves it in your encrypted vault and replaces it in the draft. Here’s the difference, using a fake key:
@@ -36,11 +38,17 @@ That way, the model and chat history get a reference. If the agent passes it to 
 - **Hardware-backed unlock.** Experimental Touch ID uses Apple Secure Enclave on Apple Silicon Macs with macOS 13+ and native DSH Desktop. Your master password still works.
 - **Open source.** [Inspect the code](https://github.com/cheklov-spec/hybrid-vault/tree/main/lib) to see how Vault handles your credentials.
 
-Hybrid Vault is in beta and hasn’t been independently audited. It doesn’t isolate secrets from every process on the host. [Review the security model before deploying it to your team.](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md)
+Hybrid Vault hasn’t been independently audited yet; an external security audit is planned before 1.0. It doesn’t isolate secrets from every process on the host. [Review the security model before deploying it to your team.](https://github.com/cheklov-spec/hybrid-vault/blob/main/SECURITY.md)
 
 ## Get started
 
-1. In **Plugins → Add plugin**, enter `hybrid-vault@beta`. Shield and MCP connections require **0.9 or later**. If npm offers an older version, download the `.tgz` from [GitHub Releases](https://github.com/cheklov-spec/hybrid-vault/releases/tag/v0.9.0-beta.1) and enter its full path instead.
+1. Install **hybrid-vault** (0.10 or later, publisher `dcheklov`):
+
+   ```sh
+   dsh plugin --profile web add hybrid-vault
+   ```
+
+   Or in the app: **Plugins → Add plugin**, enter `hybrid-vault`.
 2. Select **Set up Hybrid Vault** in chat. Create a master password in the Vault dialog, never in a message. Keep it somewhere safe: Vault can’t recover it.
 3. When the agent asks for a key, choose a saved entry or add one in the Vault card. The agent gets a reference instead of the key.
 
