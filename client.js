@@ -183,11 +183,31 @@ window.__ModuleLoader__.load({
       .hv_group { padding:0; gap:0; }
       .hv_pending { margin:8px 0; }
       .hv_welcome { box-sizing:border-box; width:calc(100% - 32px);max-width:var(--dsh-chat-content-width,760px);margin:6px auto; padding:10px 14px; gap:8px;overflow-wrap:anywhere; }
-      .hv_shield_dock { width:calc(100% - 32px);max-width:var(--dsh-chat-content-width,760px);margin:4px auto;max-height:36vh;overflow:auto;overflow-wrap:anywhere; }
-      /* The centered new-chat composer is a flex column. Don't let it shrink
-         the scrollable receipt panel to the height of its status line. */
-      .hv_shield_dock[data-hv-shield]:not([hidden]) { flex:0 0 auto; box-sizing:border-box; }
-      .hv_shield_dock:has(.hv_receipt) { min-height:min(72px,36vh); }
+      .hv_shield_dock {
+        --hv-inset:var(--dsh-composer-dock-inset,4px);
+        box-sizing:border-box;flex:none;margin:0 auto;max-height:36vh;overflow:auto;overflow-wrap:anywhere;
+        width:calc(100% - 2 * var(--dsh-composer-side-clearance,8px) - 4 * var(--hv-inset));
+        max-width:calc(var(--dsh-composer-card-max-width,760px) - 4 * var(--hv-inset));
+        border-radius:var(--dsw-radius-md,10px);background:var(--dsw-specific-menu,var(--dsw-alias-card-fill));
+        --dsw-elevation-stroke-color:var(--dsw-alias-border-l1);box-shadow:var(--dsw-elevation-panel);
+        backdrop-filter:var(--dsw-menu-backdrop-filter);color:var(--dsw-alias-label-primary);
+      }
+      .hv_shield_dock:has(.hv_receipt) { min-height:min(36px,36vh); }
+      .hv_shield_dock .hv_receipt,.hv_shield_dock > .hv_line,.hv_shield_dock > .hv_bar {
+        box-sizing:border-box;min-height:36px;margin:0;padding:4px 5px 4px 12px;border:0;gap:6px 10px;
+      }
+      .hv_shield_dock > div + div { border-top:1px solid var(--dsw-alias-border-l1); }
+      .hv_shield_dock .hv_receipt strong { flex:1 1 92px;font-size:13px;line-height:24px; }
+      .hv_shield_dock .hv_receipt > code { color:var(--dsw-alias-label-primary-dimmed); }
+      .hv_shield_dock .hv_actions { margin-inline-start:auto;justify-content:flex-end; }
+      .hv_shield_dock .hv_icon,.hv_shield_dock .hv_private_eye.hv_btn {
+        display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;
+        padding:0;border:0;border-radius:999px;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;
+      }
+      .hv_shield_dock .hv_icon:enabled:hover,.hv_shield_dock .hv_private_eye.hv_btn:hover { background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary); }
+      .hv_shield_dock .hv_icon.hv_delete:enabled:hover { color:var(--dsw-alias-state-error-primary); }
+      .hv_shield_dock .hv_icon:focus-visible { outline:2px solid var(--dsw-alias-link);outline-offset:-2px; }
+      .hv_shield_dock .hv_icon:disabled { opacity:.4;cursor:default; }
       .hv_setup_dialog { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-card-fill); border:0; border-radius:14px; width:min(420px,90vw); padding:0; max-height:85vh; overflow:auto; margin:auto; }
       .hv_setup_dialog::backdrop { background:color-mix(in srgb,var(--dsw-alias-label-primary) 24%,transparent); }
       .hv_setup_dialog .hv_card { padding:22px; }
@@ -2335,6 +2355,15 @@ window.__ModuleLoader__.load({
               h('button',{type:'button',className:'hv_btn',disabled:!!busy,onClick:dismiss},t('cancel'))))))
     }
 
+    function shieldAction(kind,label,onClick,disabled=false,title=label) {
+      const path={
+        edit:'M14 5l5 5M4 20l5-1L20 8a2.1 2.1 0 0 0 0-3l-1-1a2.1 2.1 0 0 0-3 0L5 15z',
+        delete:'M3 6h18M9 6V3h6v3M5.5 6l1 13a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7',
+        close:'M5 5l14 14M19 5L5 19',
+      }[kind]
+      return h('button',{type:'button',className:`hv_icon hv_${kind}`,title,'aria-label':label,disabled,onClick},
+        h('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:path})))
+    }
     function ShieldReceipt(props) {
       const {id,revision}=props.entry
       const first=React.useRef({id,revision})
@@ -2437,12 +2466,13 @@ window.__ModuleLoader__.load({
           h('svg',{width:16,height:16,viewBox:'0 0 20 20',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
             h('circle',{cx:10,cy:10,r:8,opacity:0.45}),
             h('path',{className:animate?'hv_saved_check':undefined,pathLength:1,d:'M6 10l2.5 2.5L14 7'})),entry.reused?l.reused:l.saved),
-        !mode && h('div',{className:'hv_bar'},
+        !mode && h('div',{className:'hv_bar hv_actions'},
           h(PrivateView,{api,t,id:entry.id}),
           entry.template==='api-key' && h(McpConnect,{api,t,id:entry.id,suggestion:entry.suggestion,onChanged:credentialChanged}),
           entry.template==='api-key' && !entry.suggestion && h(CredentialControl,{api,t,id:entry.id,onChanged:credentialChanged}),
-          button(t('edit'),'edit','small'),button(t('remove'),'delete','small danger'),
-          onClose && h('button',{type:'button',className:'hv_btn small',disabled:!!busy,title:l.closeHint,onClick:()=>onClose()},l.close)),
+          shieldAction('edit',t('edit'),()=>void act('edit'),!!busy),
+          shieldAction('delete',t('remove'),()=>void act('delete'),!!busy),
+          onClose && shieldAction('close',l.close,()=>onClose(),!!busy,l.closeHint)),
         error && h('div',{className:'hv_hint'},errorBox(error)),
         mode && h('div',{className:'hv_hint hv_block',onKeyDown:e=>{
           e.stopPropagation()
@@ -2967,7 +2997,7 @@ window.__ModuleLoader__.load({
     }
     // SHIELD_SOURCE_END
     const shieldMessages={
-      ru:{active:'Проверка вставок включена',auto:'Автосохранение секретов включено',hint:'Отключить: Настройки Vault → Vault Shield',loading:'Проверяю состояние защиты. Не вставляйте секреты.',
+      ru:{loading:'Проверяю состояние защиты. Не вставляйте секреты.',
         unverified:'Статус Shield неизвестен. Не вставляйте секреты. Проверьте подключение.',
         ambiguous:'Возможен секрет. Вставка отменена. Сохраните данные через Vault или удалите их из исходного текста.',
         scope:'Вставка отменена: не удалось однозначно определить редактор. Используйте вкладку Vault.',
@@ -2976,16 +3006,16 @@ window.__ModuleLoader__.load({
         confirm:'Обнаружено секретов:',save:'Сохранить и вставить ссылки',saving:'Сохраняю в Vault…',
         cancelled:'Вставка отменена.',failed:'Сохранение не подтверждено. Проверьте Vault перед повтором. Исходный текст не вставлен.',
         changed:'Сохранено, но редактор изменился. Черновик не перезаписан.',retry:'Вставить ссылку',
-        saved:'Вставлены ссылки. Перед отправкой проверьте текст.',deleted:'Запись удалена. Если ссылка осталась в тексте, удалите её вручную.',
+        deleted:'Запись удалена. Если ссылка осталась в тексте, удалите её вручную.',
         dismiss:'Закрыть',blocked:'Shield не смог проверить вставку. Используйте вкладку Vault.'},
-      en:{active:'Paste detection enabled',auto:'Automatic secret saving enabled',hint:'Turn off in Vault settings → Vault Shield',loading:'Checking protection. Do not paste secrets yet.',
+      en:{loading:'Checking protection. Do not paste secrets yet.',
         unverified:'Shield status unknown. Do not paste secrets. Check your connection.',
         ambiguous:'Possible secret. Paste blocked. Use Vault or remove sensitive data from the source.',
         scope:'Paste blocked: ambiguous editor. Use the Vault tab.',unsafe:'Paste could not be cancelled. Review your draft and do not send it.',
         waiting:'Paste blocked: another request is pending. Try again later.',confirm:'Detected secrets:',save:'Save and insert references',
         saving:'Saving to Vault…',cancelled:'Paste cancelled.',failed:'Save not confirmed. Check Vault before retrying. Original text was not inserted.',
         changed:'Saved, but the editor changed. Your draft was not overwritten.',retry:'Insert reference',
-        saved:'References inserted. Review your message before sending.',deleted:'Entry deleted. Remove any remaining reference manually.',
+        deleted:'Entry deleted. Remove any remaining reference manually.',
         dismiss:'Close',blocked:'Shield could not check this paste. Use the Vault tab.'},
     }
     function shieldRequestId() {
@@ -3052,7 +3082,7 @@ window.__ModuleLoader__.load({
           if (!live.current) return
           const incoming=result.entries.map((entry,i)=>({...entry,missed:!result.inserted,template:job.found.items[i].template,suggestion:job.found.suggestions?.[i]}))
           setRows(old=>[...incoming,...old.filter(r=>!incoming.some(e=>e.id===r.id))].slice(0,24))
-          setMessage(result.inserted?'saved':'changed')
+          setMessage(result.inserted?'':'changed')
         } catch {if(live.current)setMessage('failed')}
         finally {busy.current=false}
       }
@@ -3104,15 +3134,14 @@ window.__ModuleLoader__.load({
       function insert(entry) {
         try {
           if (!inputActions.insertText(`[vault:${entry.id}]`,inputActions.captureInsertion())) throw Error()
-          setRows(prev=>prev.map(r=>r.id===entry.id?{...r,missed:false}:r));setMessage('saved')
+          setRows(prev=>prev.map(r=>r.id===entry.id?{...r,missed:false}:r));setMessage('')
         } catch {setMessage('changed')}
       }
       // Keep the session anchor mounted for the next paste, but no idle UI or spacing.
       if (!shieldPanelVisible(error,message,count,rows)) return h('section',{ref:root,hidden:true,'data-hv-shield':''})
       return h('section',{ref:root,className:'hv_shield_dock','data-hv-shield':'', 'aria-label':'Vault Shield'},
-        h('div',{className:'hv_line'},h('span',{role:'status',className:error?'hv_err':'hv_meta'},'Vault Shield · ',error?l.unverified:l[message]||(policy?.autoSave?l.auto:l.active)),
-          !error && h('span',{className:'hv_meta'},l.hint),
-          !rows.length && message && !count && !busy.current && h('button',{type:'button',className:'hv_btn small',onClick:()=>setMessage('')},l.dismiss)),
+        (error || !!message) && h('div',{className:'hv_line'},h('span',{role:'status',className:error?'hv_err':'hv_meta'},error?l.unverified:l[message]),
+          !error && !count && !busy.current && shieldAction('close',l.dismiss,()=>setMessage(''))),
         count>0 && h('div',{className:'hv_bar'},`${l.confirm} ${count}`,
           h('button',{type:'button',className:'hv_btn primary',onClick:()=>{const job=pending.current;if(job){job.confirmed=true;void save(job)}}},l.save),
           h('button',{type:'button',className:'hv_btn',onClick:cancel},t('cancel'))),
@@ -3166,7 +3195,7 @@ window.__ModuleLoader__.load({
         },AccessDock))
 
         ctx.slots.inject('conversation.input.dock',()=>ctx.slots.register({
-          name:'conversation.input.dock',id:'hybrid-vault-shield-010-native',order:31,
+          name:'conversation.input.dock',id:'hybrid-vault-shield-compact',order:31,
           inject:()=>({api,t}),
         },ShieldDock))
 

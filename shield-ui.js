@@ -182,6 +182,15 @@
               h('button',{type:'button',className:'hv_btn',disabled:!!busy,onClick:dismiss},t('cancel'))))))
     }
 
+    function shieldAction(kind,label,onClick,disabled=false,title=label) {
+      const path={
+        edit:'M14 5l5 5M4 20l5-1L20 8a2.1 2.1 0 0 0 0-3l-1-1a2.1 2.1 0 0 0-3 0L5 15z',
+        delete:'M3 6h18M9 6V3h6v3M5.5 6l1 13a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7',
+        close:'M5 5l14 14M19 5L5 19',
+      }[kind]
+      return h('button',{type:'button',className:`hv_icon hv_${kind}`,title,'aria-label':label,disabled,onClick},
+        h('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:path})))
+    }
     function ShieldReceipt(props) {
       const {id,revision}=props.entry
       const first=React.useRef({id,revision})
@@ -284,12 +293,13 @@
           h('svg',{width:16,height:16,viewBox:'0 0 20 20',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
             h('circle',{cx:10,cy:10,r:8,opacity:0.45}),
             h('path',{className:animate?'hv_saved_check':undefined,pathLength:1,d:'M6 10l2.5 2.5L14 7'})),entry.reused?l.reused:l.saved),
-        !mode && h('div',{className:'hv_bar'},
+        !mode && h('div',{className:'hv_bar hv_actions'},
           h(PrivateView,{api,t,id:entry.id}),
           entry.template==='api-key' && h(McpConnect,{api,t,id:entry.id,suggestion:entry.suggestion,onChanged:credentialChanged}),
           entry.template==='api-key' && !entry.suggestion && h(CredentialControl,{api,t,id:entry.id,onChanged:credentialChanged}),
-          button(t('edit'),'edit','small'),button(t('remove'),'delete','small danger'),
-          onClose && h('button',{type:'button',className:'hv_btn small',disabled:!!busy,title:l.closeHint,onClick:()=>onClose()},l.close)),
+          shieldAction('edit',t('edit'),()=>void act('edit'),!!busy),
+          shieldAction('delete',t('remove'),()=>void act('delete'),!!busy),
+          onClose && shieldAction('close',l.close,()=>onClose(),!!busy,l.closeHint)),
         error && h('div',{className:'hv_hint'},errorBox(error)),
         mode && h('div',{className:'hv_hint hv_block',onKeyDown:e=>{
           e.stopPropagation()
