@@ -2461,6 +2461,9 @@ window.__ModuleLoader__.load({
       const checking=busy==='edit' || busy==='delete'
       const changed=title.trim()!==entry.title || !!value
       return h('section',{className:'hv_receipt','aria-busy':!!busy},
+        h('svg',{width:14,height:14,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:1.35,strokeLinejoin:'round',
+          style:{flex:'none',color:'var(--dsw-alias-label-tertiary)'},'aria-hidden':true},
+          h('path',{d:'M8 1.25 14 3.5v4c0 3.35-2.45 5.85-6 7.25-3.55-1.4-6-3.9-6-7.25v-4Z'})),
         h('strong',{title:entry.title},entry.title),h('code',null,entry.mask),
         h('span',{className:'hv_notice hv_saved_badge',role:'status'},
           h('svg',{width:16,height:16,viewBox:'0 0 20 20',fill:'none',stroke:'currentColor',strokeWidth:1.9,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},
